@@ -6,7 +6,7 @@
 	"use strict";
 
 	const MOD_TAG = "brojangOS";
-	const PACK_VERSION = "7.1.1";
+	const PACK_VERSION = "7.1.3";
 
 	/* Files in appdata/ that make up the brojangOS preinstall pack. */
 	const MOD_APPS = (window.brojangAppsList || [
@@ -67,16 +67,20 @@
 			if (seededUsers.has(user)) return;
 			const current = await window.getFileNamesByFolder("Desktop");
 			if (!Array.isArray(current)) return;
-			seededUsers.add(user);
-			if (current.length > 0) return;
+			const existing = new Set(current.map(f => String(f.name).toLowerCase()));
+			let unresolved = 0;
 
 			for (const [name, label] of DESKTOP_PINS) {
+				if (existing.has((label + ".lnk").toLowerCase())) continue;
 				const app = await window.getFileByPath("Apps/" + appFile(name));
-				if (!app || !app.id) continue;
+				if (!app || !app.id) { unresolved++; continue; }
 				const payload = "data:application/json;base64," +
 					btoa(JSON.stringify({ open: app.id }));
 				await window.createFile("Desktop/", label + ".lnk", false, payload);
 			}
+			/* Retry on later ticks if the bundled pack was not installed yet. */
+			if (unresolved === 0) seededUsers.add(user);
+			else return;
 			if (typeof window.genDesktop === "function") window.genDesktop();
 		} catch (err) {
 			console.warn(`[${MOD_TAG}] Desktop pinning failed:`, err);
