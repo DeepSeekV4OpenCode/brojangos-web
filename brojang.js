@@ -6,7 +6,7 @@
 	"use strict";
 
 	const MOD_TAG = "brojangOS";
-	const PACK_VERSION = "7.1.3";
+	const PACK_VERSION = "7.1.4";
 
 	/* Files in appdata/ that make up the brojangOS preinstall pack. */
 	const MOD_APPS = (window.brojangAppsList || [
@@ -60,11 +60,13 @@
 	}
 
 	const seededUsers = new Set();
+	const seedRunning = new Set();
 
 	async function seedDesktop() {
+		const user = window.CurrentUsername || "user";
 		try {
-			const user = window.CurrentUsername || "user";
-			if (seededUsers.has(user)) return;
+			if (seededUsers.has(user) || seedRunning.has(user)) return;
+			seedRunning.add(user);
 			const current = await window.getFileNamesByFolder("Desktop");
 			if (!Array.isArray(current)) return;
 			const existing = new Set(current.map(f => String(f.name).toLowerCase()));
@@ -84,20 +86,24 @@
 			if (typeof window.genDesktop === "function") window.genDesktop();
 		} catch (err) {
 			console.warn(`[${MOD_TAG}] Desktop pinning failed:`, err);
+		} finally {
+			seedRunning.delete(user);
 		}
 	}
 
 	const packUsers = new Set();
+	const packRunning = new Set();
 
 	async function ensurePack() {
+		const user = window.CurrentUsername;
 		try {
-			const user = window.CurrentUsername;
 			if (!user) return;
 			/* Never install the pack behind the login overlay. */
 			const login = document.getElementById("loginmod");
 			const boot = document.getElementById("edison");
 			if ((login && login.open) || (boot && boot.open)) return;
-			if (packUsers.has(user)) return;
+			if (packUsers.has(user) || packRunning.has(user)) return;
+			packRunning.add(user);
 
 			const files = await window.getFileNamesByFolder("Apps");
 			const have = new Set((files || []).map(f => String(f.name).toLowerCase()));
@@ -129,6 +135,8 @@
 			if (installed) console.log(`[${MOD_TAG}] Installed ${installed} bundled app(s).`);
 		} catch (err) {
 			console.warn(`[${MOD_TAG}] App pack check failed:`, err);
+		} finally {
+			packRunning.delete(user);
 		}
 	}
 
