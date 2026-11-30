@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="7/6">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0d2438'/><rect x='36' y='44' width='160' height='144' rx='12' fill='#4a7fd6'/><g fill='#0b1c2e'><circle cx='60' cy='68' r='12'/><circle cx='100' cy='68' r='12'/><circle cx='140' cy='68' r='12'/><circle cx='180' cy='68' r='12'/><circle cx='60' cy='108' r='12'/><circle cx='100' cy='108' r='12'/><circle cx='140' cy='108' r='12'/><circle cx='180' cy='108' r='12'/><circle cx='60' cy='148' r='12'/><circle cx='100' cy='148' r='12'/><circle cx='140' cy='148' r='12'/><circle cx='180' cy='148' r='12'/></g><circle cx='60' cy='108' r='12' fill='#ffe066'/><circle cx='140' cy='68' r='12' fill='#ff6b6b'/><circle cx='140' cy='148' r='12' fill='#ff6b6b'/><circle cx='180' cy='68' r='12' fill='#6ee787'/><circle cx='100' cy='108' r='12' fill='#6ee787'/></svg>">
+<title>Connect Four</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(900px 560px at 50% 0%,#1a3460,#081527 62%,#030a12);font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#eaf7ff;user-select:none;overflow:hidden}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+select,.btn{border:1px solid rgba(190,230,255,.5);border-radius:4px;padding:6px 10px;font:600 12px 'Segoe UI';color:#eaf7ff;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(10,30,50,.4));cursor:pointer}
+select option{background:#0b2238;color:#fff}
+.status{font-size:14px;margin-bottom:9px;min-height:20px;opacity:.9}
+.board{width:min(560px,94vw);aspect-ratio:7/6;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);gap:4px;padding:10px;border-radius:12px;background:linear-gradient(180deg,#2f66b8,#1b3f7c);border:2px solid #8fc4ea;box-shadow:0 18px 50px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.3)}
+.slot{background:#071322;border-radius:50%;box-shadow:inset 0 4px 10px rgba(0,0,0,.8),inset 0 -2px 0 rgba(255,255,255,.08);position:relative;overflow:hidden}
+.slot .disc{position:absolute;inset:6%;border-radius:50%;animation:drop .28s ease-out}
+@keyframes drop{from{transform:translateY(-420%)}to{transform:none}}
+.red{background:radial-gradient(circle at 34% 28%,#ffb0a6,#e53935 58%,#8e1712)}
+.yellow{background:radial-gradient(circle at 34% 28%,#fff2b0,#f2c200 58%,#9b7a00)}
+.slot.hover{background:#123352;box-shadow:inset 0 0 0 3px rgba(190,235,255,.4)}
+.win{position:absolute;inset:0;display:none;place-items:center;background:rgba(3,10,18,.66);backdrop-filter:blur(3px);z-index:5}
+.win.show{display:grid}
+.card{padding:22px 30px;border-radius:10px;border:1px solid rgba(180,225,255,.55);background:linear-gradient(180deg,rgba(30,78,116,.97),rgba(8,28,46,.98));text-align:center}
+</style>
+</head>
+<body>
+<div class="top"><select id="diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select><button class="btn" onclick="reset()">New game</button></div>
+<div class="status" id="status">You are red. Drop a disc.</div>
+<div style="position:relative"><div class="board" id="board"></div><div class="win" id="win"><div class="card"><h2 id="wt" style="margin:0 0 6px;font-weight:400">You win!</h2><p style="margin:0;font-size:13px;opacity:.8">Press "New game" for a rematch.</p></div></div></div>
+<script>
+const ROWS=6,COLS=7;
+const boardEl=document.getElementById('board');
+let grid,turn,over,busy,winCells;
+function reset(){grid=Array.from({length:ROWS},()=>Array(COLS).fill(0));turn=1;over=false;busy=false;winCells=[];document.getElementById('win').classList.remove('show');document.getElementById('status').textContent='You are red. Drop a disc.';render()}
+function render(){
+ boardEl.innerHTML='';
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  const s=document.createElement('div');s.className='slot';s.dataset.c=c;
+  const v=grid[r][c];if(v){const d=document.createElement('div');d.className='disc '+(v===1?'red':'yellow');if(winCells.some(([y,x])=>y===r&&x===c))d.style.boxShadow='0 0 18px 5px #6ee787';s.appendChild(d)}
+  s.onclick=()=>drop(c);s.onmouseenter=()=>{};boardEl.appendChild(s)
+ }
+}
+function drop(c){
+ if(over||busy)return;
+ let row=-1;for(let r=ROWS-1;r>=0;r--)if(!grid[r][c]){row=r;break}
+ if(row<0)return;
+ grid[row][c]=1;render();
+ const w=findWin(1);if(w){return finish(1,w)}
+ busy=true;document.getElementById('status').textContent='Computer is thinking…';
+ setTimeout(()=>{aiMove();busy=false},260);
+}
+function aiMove(){
+ const diff=document.getElementById('diff').value;let col;
+ const valid=[0,1,2,3,4,5,6].filter(c=>grid[0][c]===0);
+ if(!valid.length)return;
+ if(diff==='easy')col=valid[Math.floor(Math.random()*valid.length)];
+ else col=bestCol(diff==='hard'?4:3);
+ if(col===undefined)col=valid[0];
+ let row=-1;for(let r=ROWS-1;r>=0;r--)if(!grid[r][col]){row=r;break}
+ if(row<0)return;grid[row][col]=2;render();
+ const w=findWin(2);if(w)return finish(2,w);
+ document.getElementById('status').textContent='Your move.';
+}
+function clone(g){return g.map(r=>r.slice())}
+function dropCopy(g,c,p){const h=clone(g);for(let r=ROWS-1;r>=0;r--)if(!h[r][c]){h[r][c]=p;return h}return null}
+function possible(g){return [0,1,2,3,4,5,6].filter(c=>g[0][c]===0)}
+function bestCol(depth){
+ const me=2,other=1;let best=-1e9,bestC=possible(grid)[0];
+ for(const c of possible(grid)){
+  const g=dropCopy(grid,c,me);let s=scorePos(g,me)+minimax(g,depth-1,false,other,me,-1e9,1e9);
+  if(s>best){best=s;bestC=c}
+ }
+ return bestC;
+}
+function scorePos(g,me){
+ let s=0;const other=me===2?1:2;
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  if(g[r][c]!==me)continue;
+  for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+   let n=0;for(let k=0;k<4;k++){const y=r+dr*k,x=c+dc*k;if(y<0||y>=ROWS||x<0||x>=COLS)break;if(g[y][x]===me)n++;else break}
+   if(n)s+=n*n;
+  }
+ }
+ return s;
+}
+function minimax(g,depth,maxing,me,other,alpha,beta){
+ const w1=findWinIn(g,me),w2=findWinIn(g,other);
+ if(w1)return 100000-depth;if(w2)return -100000+depth;
+ if(depth<=0||!possible(g).length)return evaluate(g,me,other);
+ if(maxing){let best=-1e9;for(const c of possible(g)){best=Math.max(best,minimax(dropCopy(g,c,me),depth-1,false,me,other,alpha,beta));alpha=Math.max(alpha,best);if(beta<=alpha)break}return best}
+ let best=1e9;for(const c of possible(g)){best=Math.min(best,minimax(dropCopy(g,c,other),depth-1,true,me,other,alpha,beta));beta=Math.min(beta,best);if(beta<=alpha)break}return best;
+}
+function evaluate(g,me,other){return scorePos(g,me)-scorePos(g,other)*1.15}
+function findWin(p){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const w=checkAt(grid,r,c,p);if(w)return w}return null}
+function findWinIn(g,p){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const w=checkAt(g,r,c,p);if(w)return w}return null}
+function checkAt(g,r,c,p){
+ for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+  const cells=[];for(let k=0;k<4;k++){const y=r+dr*k,x=c+dc*k;if(y<0||y>=ROWS||x<0||x>=COLS||g[y][x]!==p)break;cells.push([y,x])}
+  if(cells.length===4)return cells;
+ }
+ return null;
+}
+function finish(p,cells){
+ over=true;winCells=cells;render();
+ document.getElementById('wt').textContent=p===1?'You win! 🎉':'Computer wins.';
+ document.getElementById('status').textContent=p===1?'Four in a row!':'Better luck next time.';
+ document.getElementById('win').classList.add('show');
+}
+reset();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "brojangOS 7 — Aero",
+  "short_name": "brojangOS",
+  "description": "brojang's novaOS mod — a Windows 7 Aero-flavoured web desktop with games, Eaglercraft and a multi-source app store.",
+  "theme_color": "#0a2b4e",
+  "background_color": "#04101a",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone", "minimal-ui", "browser"],
+  "scope": "./",
+  "start_url": "./",
+  "icons": [
+    { "src": "assets/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "protocol_handlers": [
+    { "protocol": "web+brojangos", "url": "/?path=%s" }
+  ]
+}

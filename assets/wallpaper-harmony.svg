@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#123a2a"/>
+      <stop offset="0.5" stop-color="#0c2b3d"/>
+      <stop offset="1" stop-color="#05131c"/>
+    </linearGradient>
+    <radialGradient id="g1" cx="0.2" cy="0.15" r="0.55">
+      <stop offset="0" stop-color="#9be36a" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="0.85" cy="0.8" r="0.55">
+      <stop offset="0" stop-color="#ffb15c" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="r1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7bff9e" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#a6ff9e" stop-opacity="0.5"/>
+      <stop offset="0.7" stop-color="#fff2b0" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#ffb15c" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="b"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="b2"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#g1)"/>
+  <rect width="1920" height="1080" fill="url(#g2)"/>
+  <g filter="url(#b)" opacity="0.85">
+    <path d="M-200 860 C 260 640 520 820 860 640 C 1180 470 1460 620 2140 380 L 2140 600 C 1500 800 1180 700 880 850 C 560 1010 240 930 -200 1080 Z" fill="url(#r1)"/>
+  </g>
+  <g filter="url(#b2)" opacity="0.6">
+    <path d="M-100 600 C 360 460 660 600 960 470 C 1280 330 1520 430 2040 240" fill="none" stroke="url(#r1)" stroke-width="40" stroke-linecap="round"/>
+  </g>
+  <g fill="#d8ffd0">
+    <circle cx="260" cy="230" r="3" opacity="0.6"/><circle cx="640" cy="160" r="2" opacity="0.4"/>
+    <circle cx="980" cy="280" r="2.5" opacity="0.5"/><circle cx="1380" cy="170" r="3" opacity="0.45"/>
+    <circle cx="1700" cy="300" r="2" opacity="0.5"/><circle cx="1180" cy="780" r="2.5" opacity="0.3"/>
+  </g>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="brojangOS logo">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.25" y2="1">
+      <stop offset="0" stop-color="#ef3a44"/>
+      <stop offset="0.55" stop-color="#d6182a"/>
+      <stop offset="1" stop-color="#a90d1c"/>
+    </linearGradient>
+    <linearGradient id="tileGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="grassTop" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#8fce5a"/>
+      <stop offset="1" stop-color="#5f9f3b"/>
+    </linearGradient>
+    <linearGradient id="dirtL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8d6743"/>
+      <stop offset="1" stop-color="#5f432b"/>
+    </linearGradient>
+    <linearGradient id="dirtR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#75522f"/>
+      <stop offset="1" stop-color="#4a331f"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#4a0009" flood-opacity="0.45"/>
+    </filter>
+    <filter id="blockShadow" x="-60%" y="-60%" width="220%" height="220%">
+      <feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#120000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <rect x="2" y="2" width="252" height="252" rx="54" fill="url(#tile)" filter="url(#soft)"/>
+  <rect x="2" y="2" width="252" height="252" rx="54" fill="url(#tileGloss)"/>
+
+  <!-- stylised black C swoosh -->
+  <path d="M180 66 A80 80 0 1 0 180 194" fill="none" stroke="#0d0d0f" stroke-width="35" stroke-linecap="round"/>
+  <path d="M178 73 C197 54 211 34 224 18 C218 45 209 63 195 81 Z" fill="#0d0d0f"/>
+  <path d="M192 63 C203 50 212 37 219 24" fill="none" stroke="#2c2c30" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- isometric grass block -->
+  <g filter="url(#blockShadow)">
+    <path d="M128 84 L184 116 L128 148 L72 116 Z" fill="url(#grassTop)"/>
+    <path d="M72 116 L128 148 L128 204 L72 172 Z" fill="url(#dirtL)"/>
+    <path d="M184 116 L128 148 L128 204 L184 172 Z" fill="url(#dirtR)"/>
+    <!-- grass overhang -->
+    <path d="M72 116 L128 148 L128 159 L72 127 Z" fill="#6cb246"/>
+    <path d="M184 116 L128 148 L128 159 L184 127 Z" fill="#578f36"/>
+    <!-- top pixels -->
+    <path d="M104 99 L120 108 L104 117 L88 108 Z" fill="#a3dd6e" opacity="0.75"/>
+    <path d="M145 108 L160 116 L146 124 L131 116 Z" fill="#4f8a31" opacity="0.7"/>
+    <path d="M121 118 L134 125 L120 133 L107 126 Z" fill="#7dbb4d" opacity="0.8"/>
+    <!-- dirt pixels -->
+    <rect x="83" y="140" width="9" height="7" fill="#a17a52" opacity="0.75"/>
+    <rect x="101" y="160" width="11" height="8" fill="#4c3420" opacity="0.65"/>
+    <rect x="80" y="173" width="12" height="9" fill="#9c744d" opacity="0.5"/>
+    <rect x="138" y="151" width="12" height="8" fill="#3a2716" opacity="0.6"/>
+    <rect x="155" y="169" width="10" height="9" fill="#8a6440" opacity="0.55"/>
+    <rect x="143" y="184" width="13" height="9" fill="#3f2a18" opacity="0.6"/>
+    <rect x="110" y="178" width="9" height="7" fill="#a57d53" opacity="0.55"/>
+  </g>
+</svg>

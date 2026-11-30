@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="1/1">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0d2438'/><rect x='36' y='34' width='160' height='164' rx='10' fill='#ffe680'/><path d='M196 154l-44 44v-44z' fill='#d9b93a'/><g stroke='#9a8a2e' stroke-width='6' stroke-linecap='round'><path d='M58 72h116M58 98h116M58 124h88M58 150h64'/></g></svg>">
+<title>Sticky Notes</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;background:linear-gradient(160deg,#3a3210,#1c1808 60%,#0e0c05);font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#3a3218;overflow:hidden}
+.side{width:138px;flex:0 0 138px;display:flex;flex-direction:column;background:rgba(10,8,2,.35);border-right:1px solid rgba(255,230,120,.18)}
+.side .head{padding:10px;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#e8d98a;opacity:.8}
+#list{flex:1;overflow:auto;padding:6px;display:flex;flex-direction:column;gap:6px}
+.item{padding:8px 9px;border-radius:5px;background:rgba(255,235,140,.14);border:1px solid rgba(255,230,120,.18);cursor:pointer;font-size:11.5px;color:#fdf3c8;line-height:1.35}
+.item b{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item span{font-size:9.5px;opacity:.55}
+.item.active{background:rgba(255,235,140,.34);border-color:rgba(255,245,190,.6);color:#fff}
+.addbtn{margin:8px;border:1px dashed rgba(255,235,140,.45);background:rgba(255,235,140,.08);color:#ffe98a;border-radius:6px;padding:9px;font-size:11.5px;cursor:pointer}
+.addbtn:hover{background:rgba(255,235,140,.2)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;padding:14px}
+.note{flex:1;display:flex;flex-direction:column;border-radius:8px;padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.45);transition:background .2s;position:relative;overflow:hidden}
+.note::after{content:"";position:absolute;right:0;bottom:0;border-width:0 0 30px 30px;border-style:solid;border-color:transparent transparent rgba(0,0,0,.13) transparent}
+.title{background:transparent;border:none;outline:none;font-size:17px;font-weight:600;color:inherit;padding:0 0 8px;border-bottom:1px solid rgba(0,0,0,.18);font-family:inherit}
+.content{flex:1;background:transparent;border:none;outline:none;resize:none;font-size:13.5px;line-height:1.6;color:inherit;font-family:inherit;padding-top:10px}
+.bar{display:flex;gap:7px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.swatch{width:24px;height:24px;border-radius:5px;border:2px solid rgba(255,255,255,.5);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.swatch.active{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.btn{border:1px solid rgba(80,70,30,.4);border-radius:4px;padding:5px 11px;font:600 11px 'Segoe UI';cursor:pointer;color:#3a3218;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.32));box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.btn:hover{background:rgba(255,255,255,.8)}
+.btn.dark{color:#fff;background:rgba(40,34,12,.7);border-color:rgba(255,240,160,.3)}
+.btn.dark:hover{background:rgba(70,60,20,.8)}
+.meta{font-size:10px;opacity:.55;margin-left:auto}
+.saved{color:#2e7d32;font-weight:600}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#e8d98a;opacity:.75;text-align:center;padding:20px}
+.empty .big{font-size:46px}
+</style>
+</head>
+<body>
+<div class="side"><div class="head">Sticky Notes</div><div id="list"></div><button class="addbtn" onclick="addNote()">＋ New note</button></div>
+<div class="main" id="main"></div>
+<script>
+const COLORS=[{id:'yellow',bg:'linear-gradient(180deg,#fff3a8,#ffe680)',fg:'#4a4013'},{id:'pink',bg:'linear-gradient(180deg,#ffd7e6,#ffb8d1)',fg:'#5c1f33'},{id:'blue',bg:'linear-gradient(180deg,#cfe9ff,#a9d6f8)',fg:'#123a5a'},{id:'green',bg:'linear-gradient(180deg,#d7f7cf,#b4ecac)',fg:'#1f4a1c'},{id:'purple',bg:'linear-gradient(180deg,#e6d9ff,#cbb4f7)',fg:'#35215c'},{id:'orange',bg:'linear-gradient(180deg,#ffe0b8,#ffc98a)',fg:'#5c3610'}];
+const KEY='brojang_sticky_notes_v1';
+let notes=[],active=null,saveTimer=null;
+function load(){try{notes=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){notes=[]}if(!Array.isArray(notes))notes=[];active=notes[0]?.id||null;renderList();renderMain()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function addNote(){
+ const n={id:uid(),title:'Untitled note',body:'',color:'yellow',updated:Date.now()};
+ notes.unshift(n);active=n.id;save();renderList();renderMain();
+ setTimeout(()=>document.querySelector('.title')?.focus(),60);
+}
+function delNote(id){
+ const n=notes.find(x=>x.id===id);if(!n)return;
+ if(!confirm('Delete "'+(n.title||'Untitled note')+'"?'))return;
+ notes=notes.filter(x=>x.id!==id);active=notes[0]?.id||null;save();renderList();renderMain();
+}
+function select(id){active=id;renderList();renderMain()}
+function renderList(){
+ const list=document.getElementById('list');list.innerHTML='';
+ if(!notes.length){list.innerHTML='<div style="opacity:.5;font-size:11px;padding:8px;text-align:center">No notes yet.</div>';return}
+ notes.slice().sort((a,b)=>b.updated-a.updated).forEach(n=>{
+  const col=COLORS.find(c=>c.id===n.color)||COLORS[0];
+  const d=document.createElement('div');d.className='item'+(n.id===active?' active':'');
+  d.style.background=col.bg;d.style.color=col.fg;
+  d.innerHTML=`<b>${esc(n.title||'Untitled note')}</b><span>${new Date(n.updated).toLocaleDateString()} ${new Date(n.updated).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span>`;
+  d.onclick=()=>select(n.id);
+  d.oncontextmenu=e=>{e.preventDefault();delNote(n.id)};
+  list.appendChild(d);
+ });
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function current(){return notes.find(n=>n.id===active)}
+function renderMain(){
+ const main=document.getElementById('main');
+ const n=current();
+ if(!n){
+  main.innerHTML='<div class="empty"><div class="big">🗒️</div><div>No note selected.<br>Click “New note” to write one.</div></div>';
+  return;
+ }
+ const col=COLORS.find(c=>c.id===n.color)||COLORS[0];
+ main.innerHTML=`<div class="note" style="background:${col.bg};color:${col.fg}">
+  <input class="title" id="ntitle" placeholder="Title" value="${esc(n.title)}" maxlength="80">
+  <textarea class="content" id="nbody" placeholder="Write something…">${esc(n.body)}</textarea>
+ </div>
+ <div class="bar">
+  ${COLORS.map(c=>`<span class="swatch ${c.id===n.color?'active':''}" style="background:${c.bg}" title="${c.id}" onclick="setColor('${c.id}')"></span>`).join('')}
+  <button class="btn" onclick="saveToDocs()">Save to Documents</button>
+  <button class="btn dark" onclick="delNote('${n.id}')">Delete</button>
+  <span class="meta" id="meta"></span>
+ </div>`;
+ const title=document.getElementById('ntitle'),bodyEl=document.getElementById('nbody');
+ const update=()=>{n.title=title.value;n.body=bodyEl.value;n.updated=Date.now();document.getElementById('meta').textContent='Saving…';clearTimeout(saveTimer);saveTimer=setTimeout(()=>{save();renderList();document.getElementById('meta').innerHTML='<span class="saved">Saved</span>'},350)};
+ title.addEventListener('input',update);
+ bodyEl.addEventListener('input',update);
+ document.getElementById('meta').innerHTML='<span class="saved">Saved</span>';
+}
+function setColor(id){const n=current();if(!n)return;n.color=id;n.updated=Date.now();save();renderList();renderMain()}
+async function saveToDocs(){
+ const n=current();if(!n)return;
+ const text='# '+(n.title||'Untitled note')+'\n\n'+(n.body||'')+'\n\n— Saved from brojangOS Sticky Notes '+new Date().toLocaleString();
+ const name='Note - '+(n.title||'Untitled').replace(/[\\/:*?"<>|]/g,'-').slice(0,40);
+ const P=window.parent;
+ try{
+  if(P&&P.createFile){await P.createFile('Documents/',name,'txt',text);P.toast?.('Saved to Documents: '+name+'.txt')}
+  else{download(name+'.txt',text)}
+ }catch(e){download(name+'.txt',text)}
+}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click()}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='n'){e.preventDefault();addNote()}if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();save()}});
+load();
+</script>
+</body>
+</html>

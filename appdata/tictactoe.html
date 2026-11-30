@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="1/1">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0d2438'/><g stroke='#9fe0ff' stroke-width='6' stroke-linecap='round'><path d='M78 62v108M154 62v108M44 96h144M44 136h144'/></g><g stroke='#ff8a80' stroke-width='9' stroke-linecap='round'><path d='M92 84l26 26M118 84l-26 26'/><path d='M134 74l26 26M160 74l-26 26'/></g><circle cx='100' cy='150' r='17' fill='none' stroke='#6ee787' stroke-width='8'/><circle cx='150' cy='122' r='17' fill='none' stroke='#ffd166' stroke-width='8'/></svg>">
+<title>Tic-Tac-Toe</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(900px 560px at 50% 0%,#143a58,#07182a 62%,#030a12);font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#eaf7ff;user-select:none;overflow:hidden}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+select,.btn{border:1px solid rgba(190,230,255,.5);border-radius:4px;padding:6px 10px;font:600 12px 'Segoe UI';color:#eaf7ff;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(10,30,50,.4));cursor:pointer}
+select option{background:#0b2238;color:#fff}
+.status{font-size:15px;margin-bottom:10px;min-height:22px;opacity:.9}
+.board{width:min(420px,88vw);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cell{background:linear-gradient(180deg,rgba(150,205,245,.12),rgba(8,28,46,.4));border:1px solid rgba(150,205,245,.3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:clamp(40px,13vw,74px);font-weight:800;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:background .15s}
+.cell:hover{background:rgba(110,180,240,.24)}
+.cell.x{color:#8fdcff;text-shadow:0 0 18px rgba(90,190,255,.6)}
+.cell.o{color:#ff9b8f;text-shadow:0 0 18px rgba(255,120,100,.55)}
+.cell.win{background:rgba(110,231,135,.24);box-shadow:0 0 0 2px #6ee787,0 0 22px rgba(110,231,135,.5)}
+</style>
+</head>
+<body>
+<div class="top"><select id="diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Impossible</option></select><button class="btn" onclick="reset()">New game</button></div>
+<div class="status" id="status">You are X. Your move.</div>
+<div class="board" id="board"></div>
+<script>
+const boardEl=document.getElementById('board');
+let b,turn,over;
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function reset(){b=Array(9).fill('');turn='X';over=false;document.getElementById('status').textContent='You are X. Your move.';render()}
+function render(win){
+ boardEl.innerHTML='';
+ b.forEach((v,i)=>{const d=document.createElement('div');d.className='cell';d.textContent=v;if(v==='X')d.classList.add('x');if(v==='O')d.classList.add('o');if(win&&win.includes(i))d.classList.add('win');else d.onclick=()=>play(i);boardEl.appendChild(d)});
+}
+function winner(g){for(const l of LINES){const [a,b2,c]=l;if(g[a]&&g[a]===g[b2]&&g[a]===g[c])return {p:g[a],line:l}}return g.every(v=>v)?{p:'draw'}:null}
+function play(i){
+ if(over||b[i]||turn!=='X')return;b[i]='X';let w=winner(b);if(w)return finish(w);
+ turn='O';render();document.getElementById('status').textContent='Computer is thinking…';
+ setTimeout(()=>{
+  const d=document.getElementById('diff').value;let move;
+  if(d==='easy'){const empty=b.map((v,i)=>v?-1:i).filter(i=>i>=0);move=empty[Math.floor(Math.random()*empty.length)]}
+  else if(d==='medium'&&Math.random()<.55){const empty=b.map((v,i)=>v?-1:i).filter(i=>i>=0);move=empty[Math.floor(Math.random()*empty.length)]}
+  else move=bestMove(b,'O');
+  if(move===undefined||move<0)return;
+  b[move]='O';w=winner(b);if(w)return finish(w);
+  turn='X';render();document.getElementById('status').textContent='Your move.';
+ },260);
+}
+function bestMove(g,me){
+ const other=me==='O'?'X':'O';let bestScore=-Infinity,best=-1;
+ for(let i=0;i<9;i++){if(g[i])continue;g[i]=me;const s=minimax(g,false,me,other);g[i]='';if(s>bestScore){bestScore=s;best=i}}
+ return best;
+}
+function minimax(g,maxing,me,other,depth=0){
+ const w=winner(g);if(w){if(w.p==='draw')return 0;return w.p===me?10-depth:depth-10}
+ if(maxing){let best=-Infinity;for(let i=0;i<9;i++){if(g[i])continue;g[i]=me;best=Math.max(best,minimax(g,false,me,other,depth+1));g[i]=''}return best}
+ let best=Infinity;for(let i=0;i<9;i++){if(g[i])continue;g[i]=other;best=Math.min(best,minimax(g,true,me,other,depth+1));g[i]=''}return best;
+}
+function finish(w){
+ over=true;
+ if(w.p==='draw'){document.getElementById('status').textContent='A draw. Well played.';render()}
+ else{render(w.line);document.getElementById('status').textContent=(w.p==='X'?'You win! 🎉':'Computer wins.');}
+}
+reset();
+</script>
+</body>
+</html>

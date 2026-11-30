@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="1/1">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0d2438'/><rect x='26' y='26' width='180' height='180' rx='18' fill='#0a2a1c' stroke='#3f8f5f'/><g fill='#6ee787'><rect x='44' y='44' width='26' height='26' rx='5'/><rect x='74' y='44' width='26' height='26' rx='5'/><rect x='104' y='44' width='26' height='26' rx='5'/><rect x='104' y='74' width='26' height='26' rx='5'/><rect x='104' y='104' width='26' height='26' rx='5'/><rect x='134' y='104' width='26' height='26' rx='5'/><rect x='164' y='104' width='26' height='26' rx='5'/></g><circle cx='160' cy='172' r='10' fill='#ff5a4a'/><circle cx='160' cy='172' r='3' fill='#fff'/></svg>">
+<title>Snake</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(900px 560px at 50% 0%,#0f3f2f,#071a15 60%,#030d0a);font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#eafff2;user-select:none;overflow:hidden}
+.top{display:flex;gap:22px;align-items:baseline;margin-bottom:10px;font-size:13px}
+.top b{font-size:20px;color:#7ef0a2}
+canvas{border-radius:8px;border:1px solid rgba(140,235,180,.4);box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.4);background:#04120d;touch-action:none}
+.hint{font-size:11px;opacity:.55;margin-top:10px}
+.over{position:absolute;inset:0;display:none;place-items:center;background:rgba(2,12,8,.65);backdrop-filter:blur(3px)}
+.over.show{display:grid}
+.card{padding:22px 30px;border-radius:10px;border:1px solid rgba(150,235,180,.5);background:linear-gradient(180deg,rgba(20,70,48,.97),rgba(5,24,16,.98));text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.card h1{margin:0 0 6px;font-weight:400}
+.card p{margin:0 0 14px;font-size:13px;opacity:.8}
+.btn{border:1px solid #b9ffd4;border-radius:5px;padding:7px 16px;font:600 12px 'Segoe UI';cursor:pointer;color:#062318;background:linear-gradient(180deg,#fff,#c8f7d9 48%,#8fdcae)}
+</style>
+</head>
+<body>
+<div class="top"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span><span id="state" style="opacity:.7"></span></div>
+<canvas id="c" width="480" height="480"></canvas>
+<div class="hint">Arrow keys / WASD to steer &bull; Space to pause</div>
+<div class="over" id="over"><div class="card"><h1 id="ovt">Game over</h1><p id="ovp"></p><button class="btn" onclick="reset()">Play again</button></div></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const N=24,S=cv.width/N;
+let snake,dir,next,pending,food,score,best,dead,alive,acc,last,speed;
+best=+(localStorage.getItem('brojang_snake_best')||0);document.getElementById('best').textContent=best;
+function reset(){
+ snake=[{x:8,y:12},{x:7,y:12},{x:6,y:12}];dir={x:1,y:0};next={x:1,y:0};pending=[];score=0;dead=false;alive=true;acc=0;speed=130;
+ food=spawn();document.getElementById('score').textContent=0;document.getElementById('state').textContent='';
+ document.getElementById('over').classList.remove('show');last=performance.now();
+}
+function spawn(){let p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(snake.some(s=>s.x===p.x&&s.y===p.y));return p}
+function step(){
+ dir=next;
+ const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+ if(h.x<0||h.y<0||h.x>=N||h.y>=N||snake.some((s,i)=>i<snake.length-1&&s.x===h.x&&s.y===h.y)){gameover();return}
+ snake.unshift(h);
+ if(h.x===food.x&&h.y===food.y){score+=10;food=spawn();speed=Math.max(60,speed-4);document.getElementById('score').textContent=score;if(score>best){best=score;localStorage.setItem('brojang_snake_best',best);document.getElementById('best').textContent=best}}
+ else snake.pop();
+}
+function gameover(){dead=true;alive=false;document.getElementById('ovt').textContent='Game over';document.getElementById('ovp').textContent='Score: '+score;document.getElementById('over').classList.add('show')}
+function draw(){
+ ctx.clearRect(0,0,cv.width,cv.height);
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){ctx.fillStyle=(i+j)%2?'#061a12':'#05160f';ctx.fillRect(i*S,j*S,S,S)}
+ ctx.shadowColor='#ff4d3d';ctx.shadowBlur=16;ctx.fillStyle='#ff5a4a';ctx.beginPath();ctx.arc(food.x*S+S/2,food.y*S+S/2,S*0.34,0,7);ctx.fill();ctx.shadowBlur=0;
+ snake.forEach((s,i)=>{const g=ctx.createLinearGradient(s.x*S,s.y*S,s.x*S,s.y*S+S);g.addColorStop(0,i? '#7ef0a2':'#b8ffd0');g.addColorStop(1,i?'#2f9e5f':'#5fd68a');ctx.fillStyle=g;roundRect(s.x*S+2,s.y*S+2,S-4,S-4,6);ctx.fill()});
+ if(snake[0]){ctx.fillStyle='#04240f';const h=snake[0];ctx.beginPath();ctx.arc(h.x*S+S*0.66,h.y*S+S*0.38,2.4,0,7);ctx.fill()}
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function loop(t){const dt=t-last;last=t;if(alive&&!document.hidden){acc+=dt;if(acc>speed){acc=0;step()}}draw();requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(['arrowup','w'].includes(k))next={x:0,y:-1};
+ else if(['arrowdown','s'].includes(k))next={x:0,y:1};
+ else if(['arrowleft','a'].includes(k))next={x:-1,y:0};
+ else if(['arrowright','d'].includes(k))next={x:1,y:0};
+ else if(k===' '&&!dead){alive=!alive;document.getElementById('state').textContent=alive?'':'Paused';e.preventDefault()}
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+});
+let tx,ty;
+cv.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+cv.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>Math.abs(dy))next={x:dx>0?1:-1,y:0};else next={x:0,y:dy>0?1:-1}},{passive:true});
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

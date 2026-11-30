@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="16/10">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0d2438'/><path d='M52 168c8-46 40-78 84-96l14 14c-18 44-50 76-96 84z' fill='#c98b52'/><path d='M142 62l28-28 20 20-28 28z' fill='#eaf7ff'/><path d='M152 72l20 20' stroke='#8fb6d1' stroke-width='4'/><circle cx='74' cy='150' r='14' fill='#ff6b6b'/><circle cx='104' cy='176' r='9' fill='#6ee787'/><circle cx='150' cy='186' r='9' fill='#5fd0ff'/><circle cx='180' cy='162' r='7' fill='#ffd166'/></svg>">
+<title>Paint</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:linear-gradient(180deg,#0d2942,#071828);font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#eaf7ff;user-select:none;overflow:hidden}
+.toolbar{display:flex;align-items:center;gap:6px;padding:7px 10px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(215,242,255,.18),rgba(20,60,95,.3));border-bottom:1px solid rgba(160,215,250,.28)}
+.tool{width:34px;height:34px;border-radius:4px;border:1px solid rgba(190,230,255,.4);background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(5,25,45,.3));color:#eaf7ff;display:grid;place-items:center;cursor:pointer;font-size:16px}
+.tool:hover{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(70,140,200,.4))}
+.tool.active{background:linear-gradient(180deg,#dff4ff,#8fcdf3);color:#0b2740;box-shadow:0 0 10px rgba(110,200,255,.7),inset 0 1px 0 #fff}
+.sep{width:1px;height:26px;background:rgba(190,230,255,.25);margin:0 3px}
+input[type=range]{width:90px;accent-color:#4aa8ff}
+input[type=color]{width:30px;height:30px;border:none;background:transparent;cursor:pointer;padding:0}
+.swatches{display:flex;gap:3px;flex-wrap:wrap;max-width:210px}
+.sw{width:18px;height:18px;border-radius:3px;border:1px solid rgba(255,255,255,.4);cursor:pointer}
+.sw:hover{transform:scale(1.15)}
+.btn{border:1px solid #bfe3ff;border-radius:4px;padding:5px 10px;font:600 11px 'Segoe UI';cursor:pointer;color:#0d2a44;background:linear-gradient(180deg,#fff,#cfeafd 48%,#9fcbe8)}
+.btn:hover{background:linear-gradient(180deg,#fff,#b8e6ff 48%,#7fc8f3)}
+.canvaswrap{flex:1;padding:10px;overflow:auto;display:flex;align-items:center;justify-content:center;background:rgba(2,12,22,.4)}
+canvas{background:#fff;border-radius:3px;box-shadow:0 12px 40px rgba(0,0,0,.55);cursor:crosshair;max-width:100%;max-height:100%;touch-action:none}
+.status{font-size:11px;padding:4px 10px;opacity:.6;display:flex;gap:16px;background:rgba(2,12,22,.4)}
+</style>
+</head>
+<body>
+<div class="toolbar">
+ <button class="tool active" data-tool="pencil" title="Pencil">✏️</button>
+ <button class="tool" data-tool="brush" title="Brush">🖌️</button>
+ <button class="tool" data-tool="eraser" title="Eraser">🧽</button>
+ <button class="tool" data-tool="line" title="Line">╱</button>
+ <button class="tool" data-tool="rect" title="Rectangle">▭</button>
+ <button class="tool" data-tool="ellipse" title="Ellipse">◯</button>
+ <button class="tool" data-tool="fill" title="Fill">🪣</button>
+ <span class="sep"></span>
+ <input type="color" id="color" value="#111111" title="Colour">
+ <input type="range" id="size" min="1" max="42" value="5" title="Brush size">
+ <span id="sizelabel" style="font-size:11px;min-width:26px">5px</span>
+ <span class="sep"></span>
+ <div class="swatches" id="swatches"></div>
+ <span class="sep"></span>
+ <button class="btn" onclick="undo()">Undo</button>
+ <button class="btn" onclick="clearCanvas()">Clear</button>
+ <button class="btn" onclick="saveImage()">Save to Downloads</button>
+</div>
+<div class="canvaswrap"><canvas id="c" width="1000" height="620"></canvas></div>
+<div class="status"><span>Tip: double-click a swatch to set the background.</span><span id="pos">0, 0</span></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let tool='pencil',drawing=false,start=null,snapshot=null;
+const COLORS=['#111111','#ffffff','#c62828','#e53935','#ff8a65','#ffb300','#ffd54f','#fff176','#9ccc65','#43a047','#1e88e5','#4fc3f7','#00acc1','#5e35b1','#8e24aa','#d81b60','#8d6e63','#607d8b','#000000'];
+ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+const sw=document.getElementById('swatches');
+COLORS.forEach(col=>{const d=document.createElement('div');d.className='sw';d.style.background=col;d.title=col;d.onclick=()=>{document.getElementById('color').value=col;tool='pencil';setActive('pencil')};d.ondblclick=()=>{snapshot=ctx.getImageData(0,0,cv.width,cv.height);ctx.fillStyle=col;ctx.fillRect(0,0,cv.width,cv.height)};sw.appendChild(d)});
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;setActive(tool)});
+function setActive(t){document.querySelectorAll('.tool').forEach(x=>x.classList.toggle('active',x.dataset.tool===t))}
+document.getElementById('size').oninput=e=>{document.getElementById('sizelabel').textContent=e.target.value+'px'};
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*(cv.width/r.width),y:(e.clientY-r.top)*(cv.height/r.height)}}
+function pushUndo(){undoStack.push(ctx.getImageData(0,0,cv.width,cv.height));if(undoStack.length>14)undoStack.shift()}
+const undoStack=[];
+function undo(){const d=undoStack.pop();if(d)ctx.putImageData(d,0,0)}
+cv.addEventListener('pointerdown',e=>{
+ cv.setPointerCapture(e.pointerId);drawing=true;start=pos(e);pushUndo();
+ if(tool==='fill'){floodFill(Math.floor(start.x),Math.floor(start.y),document.getElementById('color').value);drawing=false;return}
+ ctx.strokeStyle=document.getElementById('color').value;ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=+document.getElementById('size').value;ctx.lineCap='round';ctx.lineJoin='round';
+ if(tool==='eraser'){ctx.strokeStyle='#fff';ctx.fillStyle='#fff'}
+ if(tool==='pencil'||tool==='brush'||tool==='eraser'){ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(start.x+.01,start.y);ctx.stroke()}
+ snapshot=ctx.getImageData(0,0,cv.width,cv.height);
+});
+cv.addEventListener('pointermove',e=>{
+ const p=pos(e);document.getElementById('pos').textContent=Math.round(p.x)+', '+Math.round(p.y);
+ if(!drawing)return;
+ ctx.lineWidth=+document.getElementById('size').value;ctx.strokeStyle=document.getElementById('color').value;ctx.fillStyle=ctx.strokeStyle;
+ if(tool==='eraser'){ctx.strokeStyle='#fff';ctx.fillStyle='#fff'}
+ if(tool==='pencil'||tool==='brush'||tool==='eraser'){ctx.lineTo(p.x,p.y);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x,p.y)}
+ else{ctx.putImageData(snapshot,0,0);ctx.beginPath();
+  if(tool==='line'){ctx.moveTo(start.x,start.y);ctx.lineTo(p.x,p.y);ctx.stroke()}
+  else if(tool==='rect'){ctx.strokeRect(start.x,start.y,p.x-start.x,p.y-start.y)}
+  else if(tool==='ellipse'){ctx.ellipse((start.x+p.x)/2,(start.y+p.y)/2,Math.abs(p.x-start.x)/2,Math.abs(p.y-start.y)/2,0,0,7);ctx.stroke()}
+ }
+});
+cv.addEventListener('pointerup',()=>{drawing=false});
+function floodFill(x,y,hex){
+ const img=ctx.getImageData(0,0,cv.width,cv.height);const d=img.data;
+ const idx=(y*cv.width+x)*4;const target=[d[idx],d[idx+1],d[idx+2],d[idx+3]];
+ const rgb=hexToRgb(hex);
+ if(target[0]===rgb[0]&&target[1]===rgb[1]&&target[2]===rgb[2])return;
+ const stack=[[x,y]];const seen=new Uint8Array(cv.width*cv.height);
+ while(stack.length){
+  const [cx,cy]=stack.pop();if(cx<0||cy<0||cx>=cv.width||cy>=cv.height)continue;
+  const i=cy*cv.width+cx;if(seen[i])continue;seen[i]=1;
+  const p=i*4;if(Math.abs(d[p]-target[0])>16||Math.abs(d[p+1]-target[1])>16||Math.abs(d[p+2]-target[2])>16)continue;
+  d[p]=rgb[0];d[p+1]=rgb[1];d[p+2]=rgb[2];d[p+3]=255;
+  stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
+ }
+ ctx.putImageData(img,0,0);
+}
+function hexToRgb(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function clearCanvas(){pushUndo();ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height)}
+async function saveImage(){
+ const data=cv.toDataURL('image/png');
+ const name='paint-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.png';
+ try{
+  if(window.parent&&window.parent.createFile){await window.parent.createFile('Downloads/','Paint '+name,'png',data);window.parent.toast&&window.parent.toast('Saved to Downloads: '+name);return}
+ }catch(e){}
+ const a=document.createElement('a');a.href=data;a.download=name;a.click();
+}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
+</script>
+</body>
+</html>

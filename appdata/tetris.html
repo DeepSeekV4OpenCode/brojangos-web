@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="10/11">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0d2438'/><g><rect x='46' y='40' width='42' height='42' rx='5' fill='#5fd0ff'/><rect x='92' y='40' width='42' height='42' rx='5' fill='#5fd0ff'/><rect x='138' y='40' width='42' height='42' rx='5' fill='#5fd0ff'/><rect x='92' y='86' width='42' height='42' rx='5' fill='#5fd0ff'/><rect x='46' y='132' width='42' height='42' rx='5' fill='#ffd166'/><rect x='92' y='132' width='42' height='42' rx='5' fill='#ffd166'/><rect x='138' y='132' width='42' height='42' rx='5' fill='#ffd166'/></g><text x='116' y='214' text-anchor='middle' font-family='Segoe UI,Arial' font-size='21' font-weight='700' fill='#eaf7ff'>TETRIS</text></svg>">
+<title>Tetris</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 560px at 50% 0%,#1b3f66,#07182a 62%,#030a12);font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#eaf7ff;user-select:none;overflow:hidden}
+.wrap{display:flex;gap:16px;align-items:flex-start}
+canvas{border-radius:8px;border:1px solid rgba(150,210,255,.4);box-shadow:0 18px 50px rgba(0,0,0,.65);background:#040f1a}
+.side{width:132px;display:flex;flex-direction:column;gap:10px}
+.panel{padding:10px;border-radius:6px;border:1px solid rgba(160,215,255,.3);background:linear-gradient(180deg,rgba(215,240,255,.12),rgba(10,35,55,.25));box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.panel h3{margin:0 0 6px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:.65;font-weight:600}
+.panel b{font-size:25px;font-weight:600;color:#9fe0ff;text-shadow:0 0 12px rgba(90,190,255,.5)}
+#next{display:block;margin:auto}
+.btn{border:1px solid #bfe3ff;border-radius:5px;padding:7px 10px;font:600 12px 'Segoe UI';cursor:pointer;color:#0d2a44;background:linear-gradient(180deg,#fff,#cfeafd 48%,#9fcbe8);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.35)}
+.btn:hover{background:linear-gradient(180deg,#fff,#b8e6ff 48%,#7fc8f3)}
+.hint{font-size:10.5px;opacity:.55;line-height:1.5;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <canvas id="board" width="300" height="600"></canvas>
+ <div class="side">
+  <div class="panel"><h3>Score</h3><b id="score">0</b></div>
+  <div class="panel"><h3>Lines</h3><b id="lines">0</b></div>
+  <div class="panel"><h3>Level</h3><b id="level">1</b></div>
+  <div class="panel"><h3>Next</h3><canvas id="next" width="104" height="104"></canvas></div>
+  <button class="btn" onclick="reset()">New game</button>
+  <div class="hint">← → move • ↑ rotate<br>↓ soft drop • Space hard drop<br>P pause</div>
+ </div>
+</div>
+<script>
+const COLS=10,ROWS=20,CELL=30;
+const bc=document.getElementById('board'),bx=bc.getContext('2d');
+const nc=document.getElementById('next'),nx=nc.getContext('2d');
+const COLORS={I:'#4fd6ff',J:'#5b8cff',L:'#ffa94d',O:'#ffe066',S:'#6ee787',T:'#b388ff',Z:'#ff6b6b'};
+const SHAPES={I:[[1,1,1,1]],J:[[1,0,0],[1,1,1]],L:[[0,0,1],[1,1,1]],O:[[1,1],[1,1]],S:[[0,1,1],[1,1,0]],T:[[0,1,0],[1,1,1]],Z:[[1,1,0],[0,1,1]]};
+let grid,piece,nextType,score,lines,level,dropTimer,dropEvery,paused,over,last;
+function blank(){return Array.from({length:ROWS},()=>Array(COLS).fill(null))}
+function pick(){const k=Object.keys(SHAPES);return k[Math.floor(Math.random()*k.length)]}
+function make(type){const m=SHAPES[type].map(r=>r.slice());return{x:Math.floor((COLS-m[0].length)/2),y:0,m,type}}
+function reset(){grid=blank();score=0;lines=0;level=1;dropEvery=700;dropTimer=0;paused=false;over=false;nextType=pick();piece=make(pick());last=performance.now();updateHUD()}
+function updateHUD(){document.getElementById('score').textContent=score;document.getElementById('lines').textContent=lines;document.getElementById('level').textContent=level;drawNext()}
+function collides(p,ox=0,oy=0,mat){const m=mat||p.m;for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++){if(!m[y][x])continue;const gx=p.x+x+ox,gy=p.y+y+oy;if(gx<0||gx>=COLS||gy>=ROWS)return true;if(gy>=0&&grid[gy][gx])return true}return false}
+function merge(){for(let y=0;y<piece.m.length;y++)for(let x=0;x<piece.m[y].length;x++){if(piece.m[y][x]){const gy=piece.y+y;if(gy>=0)grid[gy][piece.x+x]=piece.type}}}
+function clearLines(){let n=0;for(let y=ROWS-1;y>=0;y--){if(grid[y].every(c=>c)){grid.splice(y,1);grid.unshift(Array(COLS).fill(null));n++;y++}}
+ if(n){lines+=n;score+=[0,100,300,500,800][n]*level;level=1+Math.floor(lines/10);dropEvery=Math.max(110,700-(level-1)*55);updateHUD()}}
+function lock(){merge();clearLines();piece=make(nextType);nextType=pick();drawNext();if(collides(piece)){over=true;updateHUD();setTimeout(()=>{if(confirm('Game over — score '+score+'. Play again?'))reset()},60)}}
+function rotate(){const m=piece.m;const r=m[0].map((_,i)=>m.map(row=>row[i]).reverse());for(const ox of [0,-1,1,-2,2]){if(!collides(piece,ox,0,r)){piece.m=r;piece.x+=ox;return}}}
+function hardDrop(){while(!collides(piece,0,1))piece.y++;lock()}
+function softDrop(){if(!collides(piece,0,1))piece.y++;else lock()}
+function drawCell(g,x,y,size,color,alpha){g.fillStyle=color;g.globalAlpha=alpha??1;g.fillRect(x+1,y+1,size-2,size-2);g.globalAlpha=1;g.fillStyle='rgba(255,255,255,.28)';g.fillRect(x+2,y+2,size-4,3);g.strokeStyle='rgba(0,0,0,.35)';g.strokeRect(x+1.5,y+1.5,size-3,size-3)}
+function draw(){bx.clearRect(0,0,bc.width,bc.height);for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){bx.fillStyle=(x+y)%2?'#06131f':'#071725';bx.fillRect(x*CELL,y*CELL,CELL,CELL)}
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(grid[y][x])drawCell(bx,x*CELL,y*CELL,CELL,COLORS[grid[y][x]]);
+ if(piece)for(let y=0;y<piece.m.length;y++)for(let x=0;x<piece.m[y].length;x++)if(piece.m[y][x])drawCell(bx,(piece.x+x)*CELL,(piece.y+y)*CELL,CELL,COLORS[piece.type]);
+ if(paused){bx.fillStyle='rgba(2,10,20,.7)';bx.fillRect(0,0,bc.width,bc.height);bx.fillStyle='#cfeaff';bx.font='30px Segoe UI';bx.textAlign='center';bx.fillText('Paused',bc.width/2,bc.height/2)}
+}
+function drawNext(){nx.clearRect(0,0,nc.width,nc.height);const m=SHAPES[nextType],cs=22,ox=(nc.width-m[0].length*cs)/2,oy=(nc.height-m.length*cs)/2;for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x])drawCell(nx,ox+x*cs,oy+y*cs,cs,COLORS[nextType])}
+function loop(t){const dt=t-last;last=t;if(!paused&&!over){dropTimer+=dt;if(dropTimer>dropEvery){dropTimer=0;softDrop()}}draw();requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{
+ if(over)return;
+ const k=e.key;
+ if(k==='p'||k==='P'){paused=!paused;return}
+ if(paused)return;
+ if(k==='ArrowLeft'&&!collides(piece,-1,0))piece.x--;
+ else if(k==='ArrowRight'&&!collides(piece,1,0))piece.x++;
+ else if(k==='ArrowDown')softDrop();
+ else if(k==='ArrowUp')rotate();
+ else if(k===' '){hardDrop();e.preventDefault()}
+ if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(k))e.preventDefault();
+});
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="16/9">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0b2135'/><rect x='36' y='52' width='160' height='128' rx='10' fill='#06202f' stroke='#5b90b8' stroke-width='2'/><path d='M52 154l22-30 18 18 24-44 20 34 18-22 20 44' fill='none' stroke='#6ee787' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/><rect x='52' y='66' width='54' height='8' rx='4' fill='#5fd0ff'/><rect x='52' y='82' width='86' height='8' rx='4' fill='#365d78'/></svg>">
+<title>Task Manager</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#0b1f31;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#eaf7ff;overflow:hidden;font-size:12px}
+.menubar{display:flex;gap:4px;padding:5px 8px;background:linear-gradient(180deg,rgba(210,240,255,.16),rgba(10,35,55,.3));border-bottom:1px solid rgba(140,200,240,.24)}
+.menubar button{border:1px solid transparent;background:transparent;color:#dceeff;border-radius:3px;padding:4px 10px;font-size:11.5px;cursor:pointer}
+.menubar button:hover{background:rgba(140,205,255,.2);border-color:rgba(190,230,255,.3)}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid rgba(140,200,240,.24);background:rgba(3,14,24,.3)}
+.tab{padding:6px 14px;font-size:11.5px;border:1px solid transparent;border-bottom:none;border-radius:4px 4px 0 0;cursor:pointer;color:#a9cfe6}
+.tab.active{background:rgba(150,210,255,.16);border-color:rgba(170,220,255,.35);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.body{flex:1;overflow:auto;padding:10px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead th{text-align:left;font-weight:600;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;color:#9fc6de;padding:6px 8px;border-bottom:1px solid rgba(140,200,240,.28);position:sticky;top:0;background:#0b1f31}
+tbody td{padding:5px 8px;border-bottom:1px solid rgba(140,200,240,.10)}
+tbody tr:hover{background:rgba(140,205,255,.10)}
+tbody tr.sel{background:rgba(90,175,255,.28)}
+.proc-title{display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:50%;background:#6ee787;box-shadow:0 0 6px #6ee787}
+.sys{opacity:.65}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:4px;border-radius:2px;background:rgba(120,180,220,.2);overflow:hidden;min-width:56px}
+.bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#3f9ad6,#7fd8ff)}
+.bar.warn i{background:linear-gradient(90deg,#e6a23c,#ffd166)}
+.footer{display:flex;gap:14px;align-items:center;padding:8px 12px;border-top:1px solid rgba(140,200,240,.24);background:linear-gradient(180deg,rgba(10,35,55,.4),rgba(3,14,24,.5));font-size:11px;color:#a9cfe6;flex-wrap:wrap}
+.footer .sp{flex:1}
+.footer b{color:#dff4ff}
+.btn{border:1px solid rgba(190,230,255,.5);border-radius:4px;padding:5px 12px;font:600 11px 'Segoe UI';cursor:pointer;color:#0d2a44;background:linear-gradient(180deg,#fff,#cfeafd 48%,#9fcbe8)}
+.btn:hover{background:linear-gradient(180deg,#fff,#b8e6ff 48%,#7fc8f3)}
+.btn.danger{color:#fff;background:linear-gradient(180deg,#ff9c8f,#d8402d 55%,#a92416);border-color:#ffc9c2}
+.perf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.panel{padding:10px 12px;border-radius:6px;border:1px solid rgba(150,205,245,.24);background:rgba(4,16,27,.4)}
+.panel h3{margin:0 0 8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#9fc6de;font-weight:600}
+.metric{font-size:26px;font-weight:300;color:#9fe0ff}
+.metric small{font-size:11px;opacity:.6;margin-left:4px;color:#cfeaff}
+canvas{width:100%;height:90px;display:block;border-radius:4px;background:rgba(2,10,18,.6);border:1px solid rgba(120,180,220,.18)}
+.kv{display:flex;justify-content:space-between;padding:3px 0;font-size:11.5px;border-bottom:1px solid rgba(140,200,240,.08)}
+.kv span:last-child{color:#dff4ff;font-weight:600}
+.muted{color:#6f98ae}
+.empty{text-align:center;padding:30px;color:#6f98ae}
+</style>
+</head>
+<body>
+<div class="menubar"><button onclick="refresh()">↻ Refresh</button><button onclick="endSelected()">End task</button><button onclick="switchTab('perf')">Performance</button><button onclick="P.closeallwindows&&P.closeallwindows()">Close all windows</button></div>
+<div class="tabs"><div class="tab active" data-tab="procs" onclick="switchTab('procs')">Processes</div><div class="tab" data-tab="perf" onclick="switchTab('perf')">Performance</div><div class="tab" data-tab="sys" onclick="switchTab('sys')">System</div></div>
+<div class="body" id="body"></div>
+<div class="footer"><span id="status">Ready</span><span class="sp"></span><span>Processes: <b id="pcount">0</b></span><span>CPU: <b id="cpu">0%</b></span><span>Memory: <b id="mem">0 MB</b></span></div>
+<script>
+const P=window.parent||{};
+let tab='procs',selected=null,timer=null;
+const SYSTEM_PROCS=[
+ {name:'System Idle Process',user:'SYSTEM',cpu:0,mem:0.1,sys:true},
+ {name:'brojangOS Kernel',user:'SYSTEM',cpu:2.1,mem:64,sys:true},
+ {name:'Aero Desktop Window Manager',user:'SYSTEM',cpu:4.8,mem:142,sys:true},
+ {name:'App Store Service',user:'SYSTEM',cpu:0.4,mem:38,sys:true},
+ {name:'Eaglercraft Runtime',user:'brojang',cpu:6.2,mem:220,sys:true},
+ {name:'Task Manager',user:'brojang',cpu:1.2,mem:26,sys:false,self:true}
+];
+function fmtMem(mb){return mb<1024?Math.round(mb)+' MB':(mb/1024).toFixed(2)+' GB'}
+function h(tag,attrs,children){const el=document.createElement(tag);if(attrs)for(const k in attrs){if(k==='class')el.className=attrs[k];else if(k==='html')el.innerHTML=attrs[k];else el.setAttribute(k,attrs[k])}if(children)(Array.isArray(children)?children:[children]).forEach(c=>el.appendChild(typeof c==='string'?document.createTextNode(c):c));return el}
+function procList(){
+ const list=SYSTEM_PROCS.map(p=>({...p}));
+ if(P.winds){
+  for(const [id,w] of Object.entries(P.winds)){
+   const name=(w.title||'Untitled window').replace(/^headless.*/,'Background app');
+   list.push({id,name,user:P.CurrentUsername||'brojang',cpu:Math.random()*3+0.6,mem:Math.random()*90+24,win:true});
+  }
+ }
+ return list;
+}
+function renderProcs(){
+ const list=procList();
+ let cpuTotal=0,memTotal=0;
+ const rows=list.map(p=>{
+  cpuTotal+=p.cpu;memTotal+=p.mem;
+  const tr=document.createElement('tr');
+  if(p.self)tr.className='sel';
+  if(selected===p.id)tr.className='sel';
+  const cpuPct=Math.min(100,p.cpu);
+  tr.innerHTML=`<td><div class="proc-title"><span class="dot" style="${p.win?'background:#5fd0ff;box-shadow:0 0 6px #5fd0ff':p.sys?'background:#9fc6de;box-shadow:none':''}"></span>${escapeHtml(p.name)}</div></td>
+  <td class="muted">${escapeHtml(p.user)}</td>
+  <td class="num">${cpuPct.toFixed(1)}%</td>
+  <td class="num">${fmtMem(p.mem)}</td>
+  <td style="width:90px"><div class="bar ${cpuPct>55?'warn':''}"><i style="width:${Math.max(3,cpuPct)}%"></i></div></td>`;
+  tr.onclick=()=>{selected=p.id;render()};
+  if(p.id)tr.ondblclick=()=>{if(confirm('End task "'+p.name+'"?'))endTask(p.id)};
+  return tr;
+ });
+ const body=document.getElementById('body');
+ body.innerHTML='';
+ const table=h('table',{},[h('thead',{html:'<tr><th>Image name</th><th>User name</th><th class="num">CPU</th><th class="num">Memory</th><th>Usage</th></tr>'}),h('tbody')]);
+ rows.forEach(r=>table.querySelector('tbody').appendChild(r));
+ body.appendChild(table);
+ document.getElementById('pcount').textContent=list.length;
+ const cpuFixed=Math.min(99,cpuTotal).toFixed(1);
+ document.getElementById('cpu').textContent=cpuFixed+'%';
+ document.getElementById('mem').textContent=fmtMem(memTotal+1100);
+ document.getElementById('status').textContent=list.length+' processes running';
+}
+function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function endTask(id){if(P.clwin){P.clwin(id);setTimeout(render,150)}}
+function endSelected(){if(!selected)return;if(confirm('End the selected task?'))endTask(selected)}
+function renderPerf(){
+ const body=document.getElementById('body');
+ const cpu=30+Math.sin(Date.now()/1400)*12+Math.random()*13;
+ const mem=45+Math.random()*7;
+ body.innerHTML=`<div class="perf">
+  <div class="panel"><h3>CPU usage</h3><div class="metric">${cpu.toFixed(0)}<small>%</small></div><canvas id="cpuGraph" width="600" height="90"></canvas></div>
+  <div class="panel"><h3>Memory</h3><div class="metric">${mem.toFixed(0)}<small>% of 8 GB</small></div><canvas id="memGraph" width="600" height="90"></canvas></div>
+  <div class="panel"><h3>Networking</h3><div class="kv"><span>Connection</span><span>${navigator.onLine?'Online':'Offline'}</span></div><div class="kv"><span>Down</span><span>${(Math.random()*40).toFixed(1)} Mbps</span></div><div class="kv"><span>Up</span><span>${(Math.random()*9).toFixed(1)} Mbps</span></div><div class="kv"><span>Latency</span><span>${(12+Math.random()*20).toFixed(0)} ms</span></div></div>
+  <div class="panel"><h3>GPU / Display</h3><div class="kv"><span>Renderer</span><span>WebGL 2</span></div><div class="kv"><span>Resolution</span><span>${screen.width}×${screen.height}</span></div><div class="kv"><span>Refresh</span><span>60 Hz</span></div><div class="kv"><span>Windows open</span><span>${P.winds?Object.keys(P.winds).length:0}</span></div></div>
+ </div>`;
+ drawGraphs();
+}
+function drawGraphs(){
+ const c1=document.getElementById('cpuGraph');if(!c1)return;
+ const g1=c1.getContext('2d'),g2=document.getElementById('memGraph').getContext('2d');
+ const series=[],memSeries=[];for(let i=0;i<60;i++){series.push(20+Math.random()*40);memSeries.push(42+Math.random()*10)}
+ function draw(g,series,color,fill){
+  const w=g.canvas.width,h=g.canvas.height;g.clearRect(0,0,w,h);
+  for(let i=0;i<5;i++){g.strokeStyle='rgba(120,180,220,.12)';g.beginPath();g.moveTo(0,i*h/4);g.lineTo(w,i*h/4);g.stroke()}
+  g.beginPath();series.forEach((v,i)=>{const x=i/(series.length-1)*w,y=h-v/100*h;if(i===0)g.moveTo(x,y);else g.lineTo(x,y)});
+  g.strokeStyle=color;g.lineWidth=2;g.stroke();
+  g.lineTo(w,h);g.lineTo(0,h);g.closePath();const grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,fill);grad.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=grad;g.fill();
+ }
+ draw(g1,series,'#7fd8ff','rgba(90,190,255,.32)');
+ draw(g2,memSeries,'#6ee787','rgba(110,231,135,.28)');
+}
+function renderSys(){
+ const body=document.getElementById('body');
+ const ua=navigator.userAgent;
+ body.innerHTML=`<div class="perf">
+  <div class="panel"><h3>System</h3>
+   <div class="kv"><span>Edition</span><span>brojangOS 7 Aero</span></div>
+   <div class="kv"><span>Version</span><span>7.0 (build 7601)</span></div>
+   <div class="kv"><span>Base</span><span>NovaOS mod</span></div>
+   <div class="kv"><span>User</span><span>${escapeHtml(P.CurrentUsername||'brojang')}</span></div>
+   <div class="kv"><span>Hostname</span><span>brojang-pc</span></div>
+   <div class="kv"><span>Uptime</span><span>${Math.floor(performance.now()/60000)} min</span></div>
+  </div>
+  <div class="panel"><h3>Storage</h3><div id="storage"><div class="muted">Reading…</div></div></div>
+  <div class="panel"><h3>Browser</h3>
+   <div class="kv"><span>Platform</span><span>${navigator.platform||'Web'}</span></div>
+   <div class="kv"><span>Cores</span><span>${navigator.hardwareConcurrency||'?'}</span></div>
+   <div class="kv"><span>Language</span><span>${navigator.language}</span></div>
+   <div class="kv"><span>Agent</span><span title="${escapeHtml(ua)}">${escapeHtml(ua.slice(0,42))}…</span></div>
+  </div>
+  <div class="panel"><h3>Apps</h3><div id="appinfo"><div class="muted">Reading…</div></div></div>
+ </div>`;
+ (async()=>{
+  try{
+   const est=await navigator.storage?.estimate?.();
+   const el=document.getElementById('storage');
+   if(el&&est){el.innerHTML=`<div class="kv"><span>Used</span><span>${fmtMem(est.usage/1048576)}</span></div><div class="kv"><span>Quota</span><span>${fmtMem(est.quota/1048576)}</span></div><div class="kv"><span>Available</span><span>${fmtMem((est.quota-est.usage)/1048576)}</span></div>`}
+  }catch(e){}
+  try{
+   const apps=await P.getFileNamesByFolder?.('Apps');
+   const el=document.getElementById('appinfo');
+   if(el&&apps){el.innerHTML=`<div class="kv"><span>Installed apps</span><span>${apps.length}</span></div><div class="kv"><span>Games pack</span><span>18 + 6 Eaglercraft</span></div><div class="kv"><span>Windows</span><span>${P.winds?Object.keys(P.winds).length:0}</span></div>`}
+  }catch(e){}
+ })();
+}
+function render(){
+ if(tab==='procs')renderProcs();
+ else if(tab==='perf')renderPerf();
+ else renderSys();
+}
+function switchTab(t){tab=t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));render()}
+function refresh(){render()}
+render();
+setInterval(()=>{if(tab==='procs')renderProcs();else if(tab==='perf')renderPerf()},2000);
+</script>
+</body>
+</html>

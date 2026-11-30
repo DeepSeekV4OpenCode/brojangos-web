@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="1/1">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0d2438'/><g><rect x='40' y='40' width='68' height='68' rx='9' fill='#4aa8ff'/><rect x='124' y='40' width='68' height='68' rx='9' fill='#eaf7ff'/><rect x='40' y='124' width='68' height='68' rx='9' fill='#eaf7ff'/><rect x='124' y='124' width='68' height='68' rx='9' fill='#ffd166'/></g><text x='74' y='89' font-size='38' text-anchor='middle'>🍒</text><text x='158' y='173' font-size='38' text-anchor='middle'>⭐</text></svg>">
+<title>Memory Match</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(900px 560px at 50% 0%,#3a2f52,#141126 62%,#080510);font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#f2ecff;user-select:none;overflow:hidden}
+.top{display:flex;gap:26px;align-items:center;margin-bottom:12px;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+.top b{font-size:18px;color:#d9b8ff;letter-spacing:0;margin-left:4px}
+.board{width:min(460px,92vw);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(4,1fr);gap:9px;perspective:900px}
+.card{position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .35s}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:9px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;font-size:clamp(26px,8vw,42px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 10px rgba(0,0,0,.35)}
+.back{background:linear-gradient(135deg,#6f5bb5,#3c2d78);border:1px solid rgba(220,200,255,.5);color:rgba(255,255,255,.55);font-size:22px;font-weight:800}
+.front{background:linear-gradient(180deg,#f7f2ff,#cfc0ee);transform:rotateY(180deg);border:1px solid #fff}
+.card.done{opacity:.55;cursor:default}
+.card.done .front{box-shadow:0 0 16px rgba(160,255,190,.7),inset 0 0 0 2px #6ee787}
+.win{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,5,20,.7);backdrop-filter:blur(3px);z-index:5}
+.win.show{display:grid}
+.cardbox{padding:22px 30px;border-radius:10px;border:1px solid rgba(210,190,255,.5);background:linear-gradient(180deg,rgba(60,48,100,.97),rgba(18,12,36,.98));text-align:center}
+.btn{border:1px solid #d9c8ff;border-radius:5px;padding:8px 16px;font:600 12px 'Segoe UI';cursor:pointer;color:#241542;background:linear-gradient(180deg,#fff,#dccdff 48%,#b49be8);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="top"><span>Moves<b id="moves">0</b></span><span>Pairs<b id="pairs">0/8</b></span><span>Time<b id="time">0s</b></span></div>
+<div class="board" id="board"></div>
+<div class="win" id="win"><div class="cardbox"><h2 style="margin:0 0 6px;font-weight:400">All pairs found!</h2><p id="wintext" style="margin:0;font-size:13px;opacity:.8"></p><button class="btn" onclick="reset()">Play again</button></div></div>
+<script>
+const EMOJI=['🍒','⭐','🌙','🔥','🍀','💎','🎵','🚀'];
+const boardEl=document.getElementById('board');
+let deck,first,second,lock,moves,pairs,started,timer,seconds;
+function reset(){
+ deck=[...EMOJI,...EMOJI].sort(()=>Math.random()-.5);first=second=null;lock=false;moves=0;pairs=0;started=false;seconds=0;clearInterval(timer);timer=null;
+ document.getElementById('moves').textContent=0;document.getElementById('pairs').textContent='0/8';document.getElementById('time').textContent='0s';document.getElementById('win').classList.remove('show');
+ boardEl.innerHTML='';
+ deck.forEach((e,i)=>{const d=document.createElement('div');d.className='card';d.dataset.e=e;d.innerHTML=`<div class="face back">?</div><div class="face front">${e}</div>`;d.onclick=()=>flip(d);boardEl.appendChild(d)});
+}
+function startTimer(){if(timer)return;started=true;timer=setInterval(()=>{seconds++;document.getElementById('time').textContent=seconds+'s'},1000)}
+function flip(card){
+ if(lock||card.classList.contains('flip')||card.classList.contains('done'))return;
+ startTimer();card.classList.add('flip');
+ if(!first){first=card;return}
+ second=card;moves++;document.getElementById('moves').textContent=moves;lock=true;
+ if(first.dataset.e===second.dataset.e){
+  setTimeout(()=>{first.classList.add('done');second.classList.add('done');first=second=null;lock=false;pairs++;document.getElementById('pairs').textContent=pairs+'/8';if(pairs===8)win()},420);
+ }else{
+  setTimeout(()=>{first.classList.remove('flip');second.classList.remove('flip');first=second=null;lock=false},760);
+ }
+}
+function win(){clearInterval(timer);document.getElementById('wintext').textContent=`${moves} moves in ${seconds} seconds.`;document.getElementById('win').classList.add('show')}
+reset();
+</script>
+</body>
+</html>

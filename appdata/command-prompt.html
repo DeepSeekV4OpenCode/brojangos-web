@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="5/3">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0b1a28'/><rect x='26' y='40' width='180' height='152' rx='10' fill='#04101a' stroke='#5b90b8' stroke-width='2'/><text x='44' y='82' font-family='Consolas,monospace' font-size='30' fill='#c9f7d0'>&gt;_</text><rect x='44' y='96' width='94' height='7' rx='3' fill='#365d78'/><rect x='44' y='112' width='130' height='7' rx='3' fill='#2b4a61'/><rect x='44' y='128' width='74' height='7' rx='3' fill='#365d78'/><rect x='44' y='152' width='12' height='18' fill='#c9f7d0'/></svg>">
+<title>Command Prompt</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#04101a;color:#d8f5dd;font-family:'Consolas','Lucida Console',monospace;display:flex;flex-direction:column;overflow:hidden;font-size:13px}
+.bar{padding:5px 10px;font-family:'Segoe UI',Tahoma,sans-serif;font-size:11px;background:linear-gradient(180deg,rgba(210,240,255,.14),rgba(10,35,55,.3));border-bottom:1px solid rgba(130,190,225,.25);color:#cfeaff;display:flex;gap:12px;align-items:center}
+.bar b{font-weight:600}
+.bar .sp{flex:1}
+#out{flex:1;overflow:auto;padding:12px 14px;white-space:pre-wrap;word-break:break-word;line-height:1.55;scrollbar-color:#2b5a78 #04101a}
+.line{white-space:pre-wrap}
+.echo-in{color:#fff}
+.err{color:#ff8a80}
+.ok{color:#8fe0a0}
+.dim{color:#6f98ae}
+.cyan{color:#7fdcff}
+.yellow{color:#ffd166}
+.prompt-row{display:flex;align-items:center}
+.prompt{color:#9fe0ff;white-space:pre}
+#cmd{flex:1;background:transparent;border:none;outline:none;color:#eafff2;font-family:inherit;font-size:13px;padding-left:2px;caret-color:#c9f7d0}
+</style>
+</head>
+<body>
+<div class="bar"><b>Administrator: brojangOS Command Prompt</b><span class="sp"></span><span id="clock"></span></div>
+<div id="out"></div>
+<div class="prompt-row" style="padding:0 14px 12px"><span class="prompt" id="prompt">C:\Users\brojang&gt;</span><input id="cmd" autocomplete="off" spellcheck="false"></div>
+<script>
+const out=document.getElementById('out'),input=document.getElementById('cmd'),promptEl=document.getElementById('prompt');
+const P=window.parent||{};
+let cwd='C:\\Users\\brojang',hist=[],hi=0;
+const banner=`brojangOS [Version 7.0.7601]
+(c) brojang Corporation. Aero Command Processor.
+Type "help" for a list of commands.
+`;
+function line(text,cls){const d=document.createElement('div');d.className='line'+(cls?' '+cls:'');d.textContent=text;out.appendChild(d);out.scrollTop=out.scrollHeight;return d}
+function raw(html){const d=document.createElement('div');d.className='line';d.innerHTML=html;out.appendChild(d);out.scrollTop=out.scrollHeight}
+function setPrompt(){const u=(P.CurrentUsername||'brojang');promptEl.textContent=cwd.replace('C:\\Users\\'+u,'~')+'>';document.getElementById('clock').textContent=new Date().toLocaleTimeString();}
+banner.split('\n').forEach(l=>line(l));
+async function run(rawInput){
+ const cmdline=rawInput.trim();if(!cmdline)return;
+ hist.push(cmdline);hi=hist.length;
+ raw(`<span class="dim">${promptEl.textContent}</span> <span class="echo-in">${esc(cmdline)}</span>`);
+ const parts=cmdline.match(/(?:[^\s"]+|"[^"]*")+/g)||[];
+ const cmd=parts[0].toLowerCase(),args=parts.slice(1).map(a=>a.replace(/^"|"$/g,''));
+ switch(cmd){
+  case 'help':case '?':
+   line('Available commands:','cyan');
+   const cmds=[['help','Show this list'],['cls / clear','Clear the screen'],['dir / ls [path]','List files in a folder'],['type / cat <file>','Print a text file'],['cd <path>','Change directory'],['apps','List installed apps'],['open <app>','Launch an app by name'],['echo <text>','Print text'],['date / time','Show the clock'],['whoami','Current user'],['ver / winver','OS version'],['wall <aero|harmony|classic>','Change the wallpaper'],['mkdir <name>','Create a folder in Desktop'],['del <file>','Delete a Desktop file'],['calc','Open Calculator'],['notepad','Open Text Editor'],['store','Open the App Store'],['games','Open Games Hub'],['neofetch','System summary'],['exit','Close the window']];
+   cmds.forEach(([c,d])=>line('  '+c.padEnd(34,' ')+d));
+   return;
+  case 'cls':case 'clear':out.innerHTML='';return;
+  case 'echo':line(args.join(' '));return;
+  case 'date':line(new Date().toDateString());return;
+  case 'time':line(new Date().toLocaleTimeString());return;
+  case 'whoami':line((P.CurrentUsername||'brojang'));return;
+  case 'ver':case 'winver':
+   line('brojangOS 7 (build 7601: Aero Service Pack 1)');line('A NovaOS mod by brojang.');return;
+  case 'cd':
+   if(!args[0]){cwd='C:\\Users\\'+(P.CurrentUsername||'brojang');setPrompt();return}
+   if(args[0]==='..'){const p=cwd.split('\\');p.pop();cwd=p.join('\\')||'C:\\';setPrompt();return}
+   cwd=cwd.replace(/\\$/,'')+'\\'+args[0];setPrompt();return;
+  case 'dir':case 'ls':return dir(args[0]);
+  case 'type':case 'cat':return cat(args[0]);
+  case 'apps':return listApps();
+  case 'open':case 'start':return openApp(args.join(' '));
+  case 'calc':return openApp('calculator');
+  case 'notepad':return openApp('text');
+  case 'store':return openApp('store');
+  case 'games':return openApp('games');
+  case 'paint':return openApp('paint');
+  case 'mkdir':return mkdir(args[0]);
+  case 'del':case 'rm':return del(args[0]);
+  case 'wall':case 'wallpaper':return setWall(args[0]);
+  case 'neofetch':return neofetch();
+  case 'exit':P.clwin&&P.clwin(P.nowwindow);return;
+  case 'sudo':line('brojangOS: nice try. You are already the administrator.','yellow');return;
+  default:line(`'${cmd}' is not recognized as an internal or external command,`,'err');line('operable program or batch file.','err');
+ }
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function normFolder(arg){
+ if(!arg||arg==='.')return 'Desktop/';
+ if(/^desktop/i.test(arg))return 'Desktop/';
+ if(/^downloads/i.test(arg))return 'Downloads/';
+ if(/^documents/i.test(arg))return 'Documents/';
+ if(/^apps/i.test(arg))return 'Apps/';
+ return arg.replace(/^\\+/,'');
+}
+async function dir(arg){
+ if(!P.getFileNamesByFolder){line('File system unavailable.','err');return}
+ const folder=normFolder(arg);
+ const items=await P.getFileNamesByFolder(folder);
+ if(items===null){line('Cannot read folder.','err');return}
+ line(' Directory of '+folder,'cyan');
+ line('');
+ if(!items.length)line('  (empty)','dim');
+ let files=0,dirs=0;
+ for(const it of items){
+  const name=it.name;const isDir=name.endsWith('/');
+  if(isDir)dirs++;else files++;
+  const stamp=it.metadata?.datetime?new Date(it.metadata.datetime):null;
+  const date=stamp&&!isNaN(stamp)?stamp.toLocaleDateString()+'  '+stamp.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'—';
+  line('  '+date.padEnd(24,' ')+(isDir?'<DIR>          ':'               ')+name);
+ }
+ line('');
+ line('  '+files+' File(s)      '+dirs+' Dir(s)');
+}
+async function cat(arg){
+ if(!arg){line('The syntax of the command is incorrect.','err');return}
+ const path=arg.includes('/')?arg:normFolder()+'/'+arg;
+ const f=await P.getFileByPath(path);
+ if(!f||!f.content){line('File not found.','err');return}
+ try{
+  let text=f.content;
+  if(text.startsWith('data:')){const b=atob(text.split(',')[1]);text=decodeURIComponent(escape(b))}
+  line(text.length>8000?text.slice(0,8000)+'\n… (truncated)':text);
+ }catch(e){line('Cannot display binary file.','err')}
+}
+async function listApps(){
+ const items=await P.getFileNamesByFolder('Apps');
+ if(!items){line('Apps unavailable.','err');return}
+ line('Installed applications:','cyan');
+ items.filter(i=>i.name.endsWith('.app')).map(i=>i.name.replace(/\.app$/i,'')).sort().forEach(n=>line('  '+n));
+}
+async function openApp(name){
+ if(!name){line('Usage: open <app name>','err');return}
+ const items=await P.getFileNamesByFolder('Apps');
+ const match=(items||[]).find(i=>i.name.replace(/\.app$/i,'').toLowerCase()===name.toLowerCase().replace(/\.app$/,''));
+ if(!match){line(`App "${name}" not found. Try "apps".`,'err');return}
+ P.openfile(match.id);line('Launching '+match.name+'…','ok');
+}
+async function mkdir(name){
+ if(!name){line('Usage: mkdir <folder name>','err');return}
+ const ok=await P.createFile('Desktop/',name+'/.keep',false,'');
+ line('Created folder '+name+' on the Desktop.','ok');
+}
+async function del(name){
+ if(!name){line('Usage: del <filename>','err');return}
+ if(!P.deleteFileByPath&&!P.removeFile){line('Delete is not exposed by this build. Use File Explorer.','yellow');return}
+ try{
+  if(P.removeFile){await P.removeFile(name);line('Deleted '+name,'ok')}
+  else if(P.deleteFileByPath){await P.deleteFileByPath('Desktop/'+name);line('Deleted '+name,'ok')}
+ }catch(e){line('Could not delete: '+e.message,'err')}
+}
+async function setWall(name){
+ const map={aero:'assets/wallpaper-aero.svg',harmony:'assets/wallpaper-harmony.svg',classic:'assets/wallpaper-classic.svg',teal:'assets/wallpaper-classic.svg',blue:'assets/wallpaper-aero.svg'};
+ if(!name||!map[name.toLowerCase()]){line('Usage: wall <aero|harmony|classic>','err');return}
+ if(!P.setSetting||!P.renderWall){line('Wallpaper API unavailable.','err');return}
+ await P.setSetting('wall',map[name.toLowerCase()]);
+ await P.renderWall();
+ line('Wallpaper set to '+name+'.','ok');
+}
+async function neofetch(){
+ const u=P.CurrentUsername||'brojang';
+ const winCount=P.winds?Object.keys(P.winds).length:0;
+ const lines=[
+  ['OS','brojangOS 7 (NovaOS mod)'],
+  ['Host','NovaOS web desktop'],
+  ['Kernel','Aero 7601'],
+  ['Shell','brojang cmd'],
+  ['User',u],
+  ['Windows',''+winCount+' open'],
+  ['Resolution',window.screen.width+'x'+window.screen.height],
+  ['Uptime',Math.floor(performance.now()/60000)+' min'],
+  ['Apps',((await P.getFileNamesByFolder('Apps'))||[]).length+' installed'],
+ ];
+ line('        /\\        '+lines[0][1],'cyan');
+ line('       /  \\       '+lines[1][1],'cyan');
+ line('      / /\\ \\      '+lines[2][1],'cyan');
+ line('     / ____ \\     '+lines[3][1],'cyan');
+ line('    /_/    \\_\\    '+lines[4][1],'cyan');
+ for(let i=5;i<lines.length;i++)line('                 '+lines[i][0].padEnd(12,' ')+lines[i][1]);
+}
+input.addEventListener('keydown',e=>{
+ if(e.key==='Enter'){const v=input.value;input.value='';run(v);}
+ else if(e.key==='ArrowUp'){if(hi>0){hi--;input.value=hist[hi]||''}e.preventDefault()}
+ else if(e.key==='ArrowDown'){if(hi<hist.length-1){hi++;input.value=hist[hi]||''}else{hi=hist.length;input.value=''}e.preventDefault()}
+});
+document.body.addEventListener('click',e=>{if(e.target!==input&&!window.getSelection().toString())input.focus()});
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString()},1000);
+setPrompt();input.focus();
+</script>
+</body>
+</html>

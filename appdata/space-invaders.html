@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="6/5">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0d2438'/><g fill='#6ee787'><rect x='60' y='60' width='16' height='14' rx='2'/><rect x='80' y='60' width='16' height='14' rx='2'/><rect x='136' y='60' width='16' height='14' rx='2'/><rect x='156' y='60' width='16' height='14' rx='2'/><rect x='60' y='82' width='16' height='14' rx='2'/><rect x='156' y='82' width='16' height='14' rx='2'/><rect x='100' y='82' width='16' height='14' rx='2'/><rect x='120' y='82' width='16' height='14' rx='2'/><rect x='80' y='104' width='16' height='14' rx='2'/><rect x='136' y='104' width='16' height='14' rx='2'/></g><path d='M116 138v20M96 150h40' stroke='#9fe0ff' stroke-width='5' stroke-linecap='round'/><path d='M104 158v26M128 158v26' stroke='#ffd166' stroke-width='6' stroke-linecap='round'/><path d='M70 190h92' stroke='#ff8a80' stroke-width='5' stroke-linecap='round'/><path d='M116 30l6 14-6 6-6-6z' fill='#ff6b6b'/></svg>">
+<title>Space Invaders</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(900px 560px at 50% 0%,#101a3a,#070d1f 62%,#02040a);font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#eaf7ff;user-select:none;overflow:hidden}
+.hud{display:flex;gap:30px;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:9px;opacity:.85}
+.hud b{font-size:16px;color:#9fe0ff;letter-spacing:0}
+canvas{border-radius:8px;border:1px solid rgba(150,200,255,.3);box-shadow:0 18px 50px rgba(0,0,0,.7);background:#03060e}
+.hint{font-size:11px;opacity:.55;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="hud"><span>Score <b id="score">0</b></span><span>Lives <b id="lives">3</b></span><span>Wave <b id="wave">1</b></span></div>
+<canvas id="c" width="720" height="560"></canvas>
+<div class="hint">← → / A D to move • Space to shoot • P pause</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=cv.width,H=cv.height;
+let px,aliens,bullets,shots,dir,score,lives,wave,over,paused,last,stepTimer,stepDelay,stars;
+function initStars(){stars=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.6+.4}))}
+function initWave(){
+ aliens=[];dir=1;bullets=[];shots=[];over=false;paused=false;px=W/2;stepTimer=0;stepDelay=Math.max(180,520-wave*45);
+ for(let r=0;r<4;r++)for(let c=0;c<9;c++)aliens.push({x:70+c*66,y:60+r*46,alive:true,type:r});
+ document.getElementById('wave').textContent=wave;
+}
+function reset(){score=0;lives=3;wave=1;initStars();initWave();document.getElementById('score').textContent=0;document.getElementById('lives').textContent=3;last=performance.now()}
+function loop(t){
+ const dt=Math.min(50,t-last);last=t;
+ if(!over&&!paused){
+  stepTimer+=dt;
+  if(stepTimer>stepDelay){
+   stepTimer=0;const living=aliens.filter(a=>a.alive);
+   const edge=living.some(a=>(dir>0&&a.x>W-54)||(dir<0&&a.x<26));
+   if(edge){dir*=-1;living.forEach(a=>a.y+=22)}else living.forEach(a=>a.x+=dir*16);
+   if(living.some(a=>a.y>H-100)){over=true}
+  }
+  if(Math.random()<0.012+wave*0.002){
+   const living=aliens.filter(a=>a.alive);if(living.length){const a=living[Math.floor(Math.random()*living.length)];shots.push({x:a.x+16,y:a.y+26,vy:4.2})}
+  }
+  bullets.forEach(b=>b.y-=9);bullets=bullets.filter(b=>b.y>-10);
+  shots.forEach(b=>b.y+=5.2);shots=shots.filter(b=>b.y<H+10);
+  for(const b of bullets){for(const a of aliens){if(a.alive&&b.x>a.x&&b.x<a.x+34&&b.y>a.y&&b.y<a.y+28){a.alive=false;b.y=-99;score+=10*wave+ (3-a.type)*5;document.getElementById('score').textContent=score;break}}}
+  for(const s of shots){if(Math.abs(s.x-px)<24&&s.y>H-58&&s.y<H-26){s.y=H+99;lives--;document.getElementById('lives').textContent=lives;if(lives<=0)over=true}}
+  if(aliens.every(a=>!a.alive)){wave++;initWave()}
+ }
+ ctx.fillStyle='#03060e';ctx.fillRect(0,0,W,H);
+ for(const s of stars){ctx.fillStyle='rgba(170,210,255,'+(0.2+s.s*0.28)+')';ctx.fillRect(s.x,s.y,s.s,s.s)}
+ ctx.fillStyle='#dceeff';ctx.shadowColor='#5ac8ff';ctx.shadowBlur=12;
+ ctx.beginPath();ctx.moveTo(px,H-40);ctx.lineTo(px-20,H-14);ctx.lineTo(px+20,H-14);ctx.closePath();ctx.fill();
+ ctx.fillRect(px-3,H-56,6,18);ctx.shadowBlur=0;
+ for(const a of aliens){if(!a.alive)continue;
+  const col=['#6ee787','#5fd0ff','#ffd166','#ff8a80'][a.type];
+  ctx.fillStyle=col;ctx.fillRect(a.x,a.y,34,26);
+  ctx.fillStyle='#06101c';ctx.fillRect(a.x+7,a.y+7,7,7);ctx.fillRect(a.x+20,a.y+7,7,7);
+  ctx.fillStyle=col;ctx.fillRect(a.x+3,a.y+26,5,5);ctx.fillRect(a.x+26,a.y+26,5,5);
+ }
+ ctx.fillStyle='#9fe0ff';for(const b of bullets)ctx.fillRect(b.x-2,b.y,4,13);
+ ctx.fillStyle='#ff8a80';for(const s of shots)ctx.fillRect(s.x-2,s.y,4,13);
+ if(over||paused){ctx.fillStyle='rgba(2,6,14,.7)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#eaf7ff';ctx.textAlign='center';ctx.font='32px Segoe UI';ctx.fillText(over?'Game over':'Paused',W/2,H/2-6);ctx.font='13px Segoe UI';ctx.fillStyle='#9fe0ff';ctx.fillText(over?('Score '+score+' — press R to restart'):'press P to continue',W/2,H/2+24)}
+ requestAnimationFrame(loop);
+}
+let left=false,right=false,fire=false;
+addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(k==='arrowleft'||k==='a')left=true;
+ if(k==='arrowright'||k==='d')right=true;
+ if(k===' '){fire=true;e.preventDefault()}
+ if(k==='p'&&!over)paused=!paused;
+ if(k==='r'&&over){reset();}
+ if(['arrowleft','arrowright',' '].includes(k))e.preventDefault();
+});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')left=false;if(k==='arrowright'||k==='d')right=false;if(k===' ')fire=false});
+setInterval(()=>{if(!over&&!paused&&(left||right))px+=left?-26:26;px=Math.max(26,Math.min(W-26,px));
+ if(!over&&!paused&&fire&&!bullets.some(b=>b.y>H-90))bullets.push({x:px,y:H-58})},100);
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

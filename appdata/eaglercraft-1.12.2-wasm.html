@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="16/9">
+<meta name="nova-include" content="nova.css">
+<meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' fill='none' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='44' fill='#0d2438'/><rect x='1' y='1' width='230' height='230' rx='43' stroke='#6f9fc4' stroke-width='2'/><path d='M116 40L184 79L116 118L48 79L116 40Z' fill='#6fd3ff'/><path d='M48 79L116 118V196L48 157V79Z' fill='#6b4a2c'/><path d='M184 79L116 118V196L184 157V79Z' fill='#4c3520'/><path d='M48 79L116 118V132L48 93V79Z' fill='#4f8f2e'/><path d='M184 79L116 118V132L184 93V79Z' fill='#3f6d25'/><rect x='58' y='170' width='116' height='40' rx='10' fill='#07131f' fill-opacity='0.82' stroke='#79b8e6' stroke-opacity='0.6'/><text x='116' y='199' text-anchor='middle' font-family='Segoe UI, Arial' font-size='24' font-weight='700' fill='#eaf7ff'>1.12.2 WASM</text></svg>">
+<title>Eaglercraft 1.12.2 WASM</title>
+<style>
+html,body{height:100%;margin:0;background:#040d16;overflow:hidden;font-family:'Segoe UI','Frutiger',Tahoma,Arial,sans-serif;color:#eaf7ff}
+#wrap{position:relative;width:100%;height:100%}
+#game{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#splash{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+ background:radial-gradient(900px 560px at 50% 35%,#164e7a 0%,#071a2b 55%,#030b13 100%);transition:opacity .45s ease}
+#splash.hide{opacity:0;pointer-events:none}
+#splash img{width:96px;height:96px;filter:drop-shadow(0 12px 28px rgba(0,0,0,.7))}
+#splash h1{margin:0;font-size:26px;font-weight:300;letter-spacing:1px}
+#splash p{margin:0;font-size:12px;opacity:.72;max-width:420px;text-align:center;line-height:1.55}
+.spinner{width:210px;height:10px;border-radius:6px;background:rgba(0,10,20,.7);border:1px solid rgba(140,205,255,.35);overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+.spinner i{display:block;width:38%;height:100%;border-radius:6px;background:linear-gradient(90deg,#2f7fbf,#8fdcff,#2f7fbf);animation:slide 1.25s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+#hud{position:absolute;top:8px;right:8px;z-index:6;display:flex;gap:6px;opacity:.28;transition:opacity .2s}
+#wrap:hover #hud{opacity:1}
+#hud button{border:1px solid rgba(210,240,255,.5);background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(10,35,55,.6));color:#eaf7ff;
+ border-radius:4px;padding:5px 9px;font-size:11px;cursor:pointer;backdrop-filter:blur(8px);font-family:inherit}
+#hud button:hover{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(30,80,120,.7));box-shadow:0 0 10px rgba(110,200,255,.55)}
+.badge{position:absolute;left:8px;bottom:8px;z-index:6;font-size:10px;letter-spacing:1px;text-transform:uppercase;opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+ <div id="splash">
+  <img id="splashlogo" alt="">
+  <h1>Eaglercraft 1.12.2 WASM</h1>
+  <div class="spinner"><i></i></div>
+  <p>1.12.2 with the faster WebAssembly runtime.<br>Loading the <b>22 MB</b> offline bundle — the first launch can take 10–30 seconds on slower machines.</p>
+ </div>
+ <iframe id="game" allowfullscreen allow="fullscreen; pointer-lock; gamepad; autoplay; clipboard-write; cross-origin-isolated"></iframe>
+ <div id="hud">
+   <button onclick="reloadGame()" title="Reload the game">Reload</button>
+   <button onclick="openTab()" title="Open the game in a new browser tab">New tab</button>
+   <button onclick="toggleFull()" title="Fullscreen">Fullscreen</button>
+ </div>
+ <div class="badge">brojangOS • 1.12.2 WASM</div>
+</div>
+<script>
+ const base = window.__NOVA_BASE__ || (function(){ try { return new URL('.', document.referrer || location.href).href; } catch(e) { return './'; } })();
+ const gameURL = new URL('games/eaglercraft/eaglercraft-1.12.2-wasm.html', base).href;
+ const frame = document.getElementById('game');
+ const splash = document.getElementById('splash');
+ document.getElementById('splashlogo').src = new URL('assets/logo.svg', base).href;
+ let done = false;
+ function reveal(){ if(done) return; done = true; splash.classList.add('hide'); setTimeout(()=>splash.remove(), 600); }
+ frame.addEventListener('load', ()=>setTimeout(reveal, 900));
+ frame.src = gameURL;
+ setTimeout(reveal, 20000);
+ function reloadGame(){ splash && splash.remove(); frame.src = 'about:blank'; setTimeout(()=>{ frame.src = gameURL; }, 120); }
+ function openTab(){ window.open(gameURL, '_blank', 'noopener'); }
+ function toggleFull(){ const w = document.getElementById('wrap'); if (!document.fullscreenElement) w.requestFullscreen?.(); else document.exitFullscreen?.(); }
+</script>
+</body>
+</html>

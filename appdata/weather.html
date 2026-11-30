@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="10/11">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0d2438'/><circle cx='150' cy='82' r='28' fill='#ffd166'/><g stroke='#ffd166' stroke-width='6' stroke-linecap='round'><path d='M150 34v12M150 118v12M102 82h12M186 82h12M116 48l9 9M175 107l9 9M184 48l-9 9M125 107l-9 9'/></g><path d='M76 164a30 30 0 010-60 38 38 0 0173-8 26 26 0 011 52z' fill='#cfe8fa'/><path d='M84 186l-8 18M116 186l-8 18M148 186l-8 18' stroke='#5fd0ff' stroke-width='6' stroke-linecap='round'/></svg>">
+<title>Weather</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:linear-gradient(180deg,#0d3357,#071b2e 55%,#040e18);font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#eaf7ff;overflow:hidden}
+.searchbar{display:flex;gap:8px;padding:12px 14px;align-items:center;background:linear-gradient(180deg,rgba(210,240,255,.12),rgba(10,35,60,.1));border-bottom:1px solid rgba(150,205,245,.2)}
+.searchbar input{flex:1;border:1px solid rgba(180,225,255,.4);border-radius:5px;padding:8px 12px;background:rgba(2,14,26,.55);color:#fff;font-size:13px;box-shadow:inset 0 1px 4px rgba(0,0,0,.5);min-width:0}
+.searchbar input:focus{outline:none;border-color:#8fd4ff;box-shadow:inset 0 1px 4px rgba(0,0,0,.5),0 0 10px rgba(90,185,255,.45)}
+.btn{border:1px solid rgba(190,230,255,.5);border-radius:4px;padding:7px 13px;font:600 11.5px 'Segoe UI';cursor:pointer;color:#eaf7ff;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(10,30,50,.4));white-space:nowrap}
+.btn:hover{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(70,140,200,.45))}
+.btn.primary{color:#0d2a44;background:linear-gradient(180deg,#fff,#cfeafd 48%,#9fcbe8)}
+.body{flex:1;overflow:auto;padding:16px 18px 22px}
+.hero{display:flex;align-items:center;gap:20px;padding:18px 20px;border-radius:10px;border:1px solid rgba(170,220,255,.3);background:linear-gradient(135deg,rgba(160,215,255,.16),rgba(20,70,110,.16));box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.2);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-50px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(120,205,255,.3),transparent 65%);pointer-events:none}
+.hero .icon{font-size:78px;line-height:1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45));position:relative}
+.hero .temp{font-size:56px;font-weight:200;line-height:1;letter-spacing:-2px}
+.hero .temp sup{font-size:22px;font-weight:400;vertical-align:top;letter-spacing:0}
+.hero .meta{flex:1;min-width:0;position:relative}
+.hero .city{font-size:21px;font-weight:400}
+.hero .cond{font-size:13px;opacity:.75;margin-top:2px}
+.hero .range{font-size:11.5px;opacity:.55;margin-top:5px}
+.hero .stat{display:flex;gap:14px;margin-top:9px;font-size:11px;opacity:.7;flex-wrap:wrap}
+.hero .stat b{color:#cfeaff;font-weight:600}
+.section{margin-top:16px}
+.section h3{margin:0 0 8px;font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:#9fc6de;font-weight:600}
+.hours{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.hour{flex:0 0 60px;text-align:center;padding:8px 4px;border-radius:6px;border:1px solid rgba(150,205,245,.18);background:rgba(145,205,255,.08)}
+.hour .t{font-size:10px;opacity:.6}
+.hour .i{font-size:20px;margin:4px 0}
+.hour .v{font-size:12px;font-weight:600}
+.hour .p{font-size:9px;color:#7fd8ff;min-height:12px}
+.days{display:grid;gap:5px}
+.day{display:grid;grid-template-columns:44px 28px 1fr auto;align-items:center;gap:10px;padding:7px 10px;border-radius:5px;background:rgba(145,205,255,.06);border:1px solid rgba(150,205,245,.12);font-size:12px}
+.day .nm{opacity:.7;font-size:11px}
+.day .ic{font-size:17px}
+.day .bar{height:5px;border-radius:3px;background:linear-gradient(90deg,#4f9ad6,#7fd8ff);opacity:.75}
+.day .rng{font-size:11px;font-variant-numeric:tabular-nums;min-width:76px;text-align:right}
+.day .rng b{color:#fff}
+.skeleton{padding:30px;text-align:center;opacity:.6;font-size:12px}
+.spin{width:26px;height:26px;margin:0 auto 10px;border-radius:50%;border:3px solid rgba(150,205,245,.2);border-top-color:#8fd4ff;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{padding:20px;border-radius:8px;border:1px solid rgba(255,140,130,.4);background:rgba(120,30,20,.25);font-size:12px;line-height:1.6}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.quick span{font-size:10.5px;padding:3px 9px;border-radius:10px;border:1px solid rgba(170,220,255,.3);cursor:pointer;opacity:.8}
+.quick span:hover{background:rgba(140,205,255,.2);opacity:1}
+</style>
+</head>
+<body>
+<div class="searchbar"><input id="q" placeholder="Search a city…" autocomplete="off"><button class="btn primary" onclick="search()">Search</button><button class="btn" id="unit" onclick="toggleUnit()">°C</button><button class="btn" onclick="useLocation()">📍</button></div>
+<div class="body" id="body"></div>
+<script>
+const CODES={0:['Clear sky','☀️'],1:['Mainly clear','🌤️'],2:['Partly cloudy','⛅'],3:['Overcast','☁️'],45:['Fog','🌫️'],48:['Rime fog','🌫️'],51:['Light drizzle','🌦️'],53:['Drizzle','🌦️'],55:['Heavy drizzle','🌧️'],56:['Freezing drizzle','🌧️'],57:['Freezing drizzle','🌧️'],61:['Light rain','🌦️'],63:['Rain','🌧️'],65:['Heavy rain','🌧️'],66:['Freezing rain','🌧️'],67:['Freezing rain','🌧️'],71:['Light snow','🌨️'],73:['Snow','❄️'],75:['Heavy snow','❄️'],77:['Snow grains','🌨️'],80:['Rain showers','🌦️'],81:['Rain showers','🌧️'],82:['Heavy showers','⛈️'],85:['Snow showers','🌨️'],86:['Snow showers','❄️'],95:['Thunderstorm','⛈️'],96:['Thunderstorm + hail','⛈️'],99:['Severe thunderstorm','⛈️']};
+let unit='c',place={name:'Berlin',country:'Germany',latitude:52.52,longitude:13.405},data=null;
+const CITIES=[['Berlin','Germany',52.52,13.405],['London','United Kingdom',51.507,-0.128],['New York','United States',40.713,-74.006],['Tokyo','Japan',35.676,139.65],['Sydney','Australia',-33.868,151.207],['Berlin','Germany',52.52,13.405]];
+const body=document.getElementById('body');
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function cIcon(code,day=1){const e=CODES[code]||['Unknown','🌡️'];if(!day&&code===0)return['Clear night','🌙'];if(!day&&code===1)return['Mainly clear','🌙'];return e}
+function conv(t){return unit==='c'?Math.round(t):Math.round(t*9/5+32)}
+function describe(){return unit==='c'?'°C':'°F'}
+async function search(){
+ const q=document.getElementById('q').value.trim();
+ if(!q){await load();return}
+ body.innerHTML='<div class="skeleton"><div class="spin"></div>Searching for '+esc(q)+'…</div>';
+ try{
+  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q));
+  const j=await r.json();
+  if(!j.results||!j.results.length){throw new Error('City not found. Try a bigger nearby town.')}
+  const res=j.results[0];
+  place={name:res.name,country:res.country||res.admin1||'',latitude:res.latitude,longitude:res.longitude};
+  await load();
+ }catch(e){body.innerHTML=`<div class="err"><b>Couldn't find that city.</b><br>${esc(e.message)}<br><br>Check your connection, or pick a quick city below.</div>${quickHTML()}`}
+}
+function quickHTML(){return `<div class="quick">${[['Berlin','Germany',52.52,13.405],['London','United Kingdom',51.507,-0.128],['New York','United States',40.713,-74.006],['Tokyo','Japan',35.676,139.65],['Sydney','Australia',-33.868,151.207]].map((c,i)=>`<span onclick="pick(${i})">${c[0]}</span>`).join('')}</div>`}
+const QUICK=[['Berlin','Germany',52.52,13.405],['London','United Kingdom',51.507,-0.128],['New York','United States',40.713,-74.006],['Tokyo','Japan',35.676,139.65],['Sydney','Australia',-33.868,151.207]];
+async function pick(i){const c=QUICK[i];place={name:c[0],country:c[1],latitude:c[2],longitude:c[3]};document.getElementById('q').value=c[0];await load()}
+async function load(){
+ body.innerHTML='<div class="skeleton"><div class="spin"></div>Loading the forecast for '+esc(place.name)+'…</div>';
+ try{
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=7';
+  const r=await fetch(url);if(!r.ok)throw new Error('Weather service returned '+r.status);
+  data=await r.json();render();offline=false;
+ }catch(e){
+  renderDemo(e);
+ }
+}
+function render(){
+ if(!data)return;
+ const cur=data.current,d=data.daily,h=data.hourly;
+ const code=cur.weather_code,ic=cIcon(code,cur.is_day),u=describe();
+ const hi=conv(d.temperature_2m_max[0]),lo=conv(d.temperature_2m_min[0]);
+ const hours=[];const nowIdx=h.time.findIndex(t=>new Date(t)>=new Date());
+ for(let i=Math.max(0,nowIdx);i<Math.min(h.time.length,Math.max(0,nowIdx)+12);i++){
+  const t=new Date(h.time[i]);const cc=cIcon(h.weather_code[i],1);
+  hours.push(`<div class="hour"><div class="t">${t.getHours()}:00</div><div class="i">${cc[1]}</div><div class="v">${conv(h.temperature_2m[i])}°</div><div class="p">${h.precipitation_probability[i]??0}%💧</div></div>`);
+ }
+ const days=d.time.map((t,i)=>{
+  const dt=new Date(t+'T12:00:00');const cc=cIcon(d.weather_code[i],1);
+  const label=i===0?'Today':dt.toLocaleDateString([], {weekday:'short'});
+  const mn=conv(d.temperature_2m_min[i]),mx=conv(d.temperature_2m_max[i]);
+  const left=Math.max(0,Math.min(100,(mn+10)/(mx-mn+20)*100));
+  return `<div class="day"><span class="nm">${label}</span><span class="ic">${cc[1]}</span><div class="bar" style="margin-left:${left}%;margin-right:${100-left}%"></div><span class="rng"><b>${mx}°</b> / ${mn}° &nbsp; ${d.precipitation_probability_max[i]??0}%💧</span></div>`;
+ }).join('');
+ body.innerHTML=`<div class="hero">
+  <div class="icon">${ic[1]}</div>
+  <div class="meta"><div class="city">${esc(place.name)}${place.country?', '+esc(place.country):''}</div><div class="cond">${ic[0]}</div>
+   <div class="range">High ${hi}° &bull; Low ${lo}° &bull; ${d.precipitation_probability_max[0]??0}% chance of rain</div>
+   <div class="stat"><span>Feels like <b>${conv(cur.apparent_temperature)}${u}</b></span><span>Humidity <b>${cur.relative_humidity_2m}%</b></span><span>Wind <b>${Math.round(cur.wind_speed_10m)} km/h</b></span></div>
+  </div>
+  <div class="temp">${conv(cur.temperature_2m)}<sup>${u}</sup></div>
+ </div>
+ <div class="section"><h3>Next 12 hours</h3><div class="hours">${hours.join('')}</div></div>
+ <div class="section"><h3>7-day forecast</h3><div class="days">${days}</div></div>
+ <div class="section"><h3>Other cities</h3>${quickHTML()}</div>
+ <div style="margin-top:14px;font-size:10px;opacity:.4;text-align:center">Live data from Open-Meteo &bull; Updated ${new Date().toLocaleTimeString()}</div>`;
+}
+function renderDemo(err){
+ const u=describe();
+ const demo=[['Mon',21,14,'⛅',1020],['Tue',23,15,'☀️',1018],['Wed',19,13,'🌧️',1012],['Thu',17,11,'🌦️',1015],['Fri',20,12,'🌤️',1021],['Sat',24,16,'☀️',1023],['Sun',22,15,'⛅',1020]];
+ body.innerHTML=`<div class="hero"><div class="icon">⛅</div><div class="meta"><div class="city">${esc(place.name)}${place.country?', '+esc(place.country):''}</div><div class="cond">Partly cloudy (offline demo)</div><div class="range">Live weather needs an internet connection.</div><div class="stat"><span>Feels like <b>20${u}</b></span><span>Humidity <b>58%</b></span><span>Wind <b>12 km/h</b></span></div></div><div class="temp">21<sup>${u}</sup></div></div>
+ <div class="section"><h3>7-day forecast (demo)</h3><div class="days">${demo.map(([n,mx,mn,ic])=>`<div class="day"><span class="nm">${n}</span><span class="ic">${ic}</span><div class="bar" style="margin-left:30%;margin-right:30%"></div><span class="rng"><b>${mx}°</b> / ${mn}°</span></div>`).join('')}</div></div>
+ <div class="err" style="margin-top:12px">Offline mode: ${esc(err&&err.message||'network unavailable')}. Search and other cities will work again once you're back online.</div>
+ ${quickHTML()}`;
+}
+function toggleUnit(){unit=unit==='c'?'f':'c';document.getElementById('unit').textContent=unit==='c'?'°C':'°F';if(data)render()}
+function useLocation(){
+ if(!navigator.geolocation){alert('Geolocation is not available in this browser.');return}
+ body.innerHTML='<div class="skeleton"><div class="spin"></div>Finding your location…</div>';
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  place={name:'My location',country:'',latitude:pos.coords.latitude,longitude:pos.coords.longitude};
+  await load();
+ },err=>{renderDemo(new Error('Location permission denied'))},{timeout:8000});
+}
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+load();
+</script>
+</body>
+</html>

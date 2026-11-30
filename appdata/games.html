@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="16/10">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#7fd8ff'/><stop offset='1' stop-color='#2f6fb5'/></linearGradient></defs><rect width='232' height='232' rx='44' fill='#0d2438'/><rect x='14' y='14' width='204' height='204' rx='34' fill='url(#g)' opacity='.22'/><path d='M58 86c0-18 14-30 30-30 12 0 20 6 28 14 8-8 16-14 28-14 16 0 30 12 30 30v46c0 18-12 30-28 30-12 0-20-6-28-14-8 8-16 14-28 14-16 0-32-12-32-30z' fill='#eaf7ff'/><circle cx='86' cy='108' r='13' fill='#2f6fb5'/><circle cx='146' cy='108' r='13' fill='#2f6fb5'/><rect x='108' y='96' width='16' height='30' rx='8' fill='#2f6fb5'/><rect x='101' y='103' width='30' height='16' rx='8' fill='#2f6fb5'/></svg>">
+<title>Games Hub</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:radial-gradient(1000px 600px at 50% 0%,#123f66,#07192a 62%,#030b14);font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#eaf7ff;overflow:hidden}
+.hero{padding:18px 22px 12px;background:linear-gradient(180deg,rgba(210,240,255,.16),rgba(10,35,60,.1));border-bottom:1px solid rgba(150,205,245,.2);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(90,190,255,.28),transparent 65%);pointer-events:none}
+.hero h1{margin:0;font-size:26px;font-weight:300;letter-spacing:1px}
+.hero h1 b{font-weight:700;color:#9fe0ff}
+.hero p{margin:4px 0 0;font-size:12px;opacity:.65}
+.hero .row{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid rgba(180,225,255,.35);border-radius:20px;padding:5px 13px;font-size:11.5px;cursor:pointer;background:rgba(255,255,255,.05);transition:.15s;color:#dceeff}
+.chip:hover{background:rgba(140,205,255,.18);border-color:rgba(210,240,255,.5)}
+.chip.active{background:linear-gradient(180deg,#cdeeff,#7fc4ee);color:#0b2740;border-color:#fff;font-weight:600;box-shadow:0 0 12px rgba(120,205,255,.5)}
+#search{margin-left:auto;border:1px solid rgba(180,225,255,.4);border-radius:5px;padding:6px 10px;background:rgba(2,14,26,.55);color:#fff;font-size:12px;min-width:180px;box-shadow:inset 0 1px 4px rgba(0,0,0,.5)}
+#search:focus{outline:none;border-color:#8fd4ff;box-shadow:inset 0 1px 4px rgba(0,0,0,.5),0 0 10px rgba(90,185,255,.5)}
+.grid{flex:1;overflow:auto;padding:16px 20px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;align-content:start}
+.card{position:relative;border:1px solid rgba(160,215,255,.26);border-radius:9px;padding:14px 12px 12px;background:linear-gradient(180deg,rgba(160,210,250,.12),rgba(8,28,46,.32));cursor:pointer;transition:transform .13s,box-shadow .13s,border-color .13s;overflow:hidden;text-align:center;height:auto;min-height:124px}
+.card::before{content:"";position:absolute;inset:0;opacity:.16;background:var(--glow,radial-gradient(circle at 50% 0%,#5ac8ff,transparent 70%));pointer-events:none;transition:opacity .15s}
+.card:hover{transform:translateY(-3px);border-color:rgba(200,235,255,.6);box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 18px rgba(80,175,250,.25)}
+.card:hover::before{opacity:.3}
+.emoji{font-size:42px;line-height:1;filter:drop-shadow(0 5px 10px rgba(0,0,0,.5));position:relative}
+.card h3{margin:9px 0 2px;font-size:13px;font-weight:600;position:relative}
+.card p{margin:0;font-size:10.5px;opacity:.6;line-height:1.4;position:relative;min-height:28px}
+.tag{display:inline-block;margin-top:7px;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:10px;border:1px solid rgba(180,225,255,.28);opacity:.75}
+.card.big{grid-column:span 2;text-align:left;display:flex;gap:14px;align-items:center;min-height:96px}
+.card.big .emoji{font-size:58px}
+.card.big h3{font-size:17px;margin-top:0}
+.card.big p{font-size:11.5px;min-height:auto}
+.empty{grid-column:1/-1;text-align:center;opacity:.5;padding:40px 0;font-size:13px}
+.foot{padding:8px 20px;font-size:10.5px;opacity:.5;border-top:1px solid rgba(150,205,245,.16);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.foot b{color:#9fe0ff}
+</style>
+</head>
+<body>
+<div class="hero">
+ <h1>🎮 <b>Games Hub</b></h1>
+ <p>Every bundled game in brojangOS — plus the full Eaglercraft pack. Click a card to play.</p>
+ <div class="row">
+  <span class="chip active" data-cat="all">All</span>
+  <span class="chip" data-cat="arcade">Arcade</span>
+  <span class="chip" data-cat="puzzle">Puzzle</span>
+  <span class="chip" data-cat="board">Board &amp; Cards</span>
+  <span class="chip" data-cat="minecraft">Eaglercraft</span>
+  <input id="search" placeholder="Search games…">
+ </div>
+</div>
+<div class="grid" id="grid"></div>
+<div class="foot"><span>Tip: Eaglercraft runs best in a Chromium-based browser with WebGL enabled.</span><span id="count"></span></div>
+<script>
+const GAMES=[
+ {name:"Eaglercraft 1.8",app:"eaglercraft-1.8",icon:"⛏️",cat:"minecraft",desc:"The classic 1.8 PvP build. Servers, skins and survival.",glow:"radial-gradient(circle at 50% 0%,#6ee787,transparent 70%)",big:true,tag:"Featured"},
+ {name:"Eaglercraft 1.8 WASM",app:"eaglercraft-1.8-wasm",icon:"🧱",cat:"minecraft",desc:"Same 1.8, faster WebAssembly runtime.",glow:"radial-gradient(circle at 50% 0%,#5fd0ff,transparent 70%)"},
+ {name:"Eaglercraft 1.12.2",app:"eaglercraft-1.12.2",icon:"🌍",cat:"minecraft",desc:"Shields, elytra and modern blocks.",glow:"radial-gradient(circle at 50% 0%,#8fce5a,transparent 70%)"},
+ {name:"Eaglercraft 1.12.2 WASM",app:"eaglercraft-1.12.2-wasm",icon:"🌐",cat:"minecraft",desc:"1.12.2 on the WebAssembly engine.",glow:"radial-gradient(circle at 50% 0%,#5fd0ff,transparent 70%)"},
+ {name:"Eaglercraft 1.5.2",app:"eaglercraft-1.5.2",icon:"🪓",cat:"minecraft",desc:"The original offline 1.5.2 experience.",glow:"radial-gradient(circle at 50% 0%,#9ccc65,transparent 70%)"},
+ {name:"Eaglercraft 26.2",app:"eaglercraft-26.2",icon:"✨",cat:"minecraft",desc:"Newest build in the pack. Heaviest and prettiest.",glow:"radial-gradient(circle at 50% 0%,#ffd166,transparent 70%)"},
+ {name:"Minesweeper",app:"minesweeper",icon:"💣",cat:"puzzle",desc:"Clear the field without hitting a mine.",glow:"radial-gradient(circle at 50% 0%,#b0c4d8,transparent 70%)"},
+ {name:"Solitaire",app:"solitaire",icon:"🃏",cat:"board",desc:"Klondike card classic with foundations.",glow:"radial-gradient(circle at 50% 0%,#6ee787,transparent 70%)"},
+ {name:"Snake",app:"snake",icon:"🐍",cat:"arcade",desc:"Eat, grow, don't bite your own tail.",glow:"radial-gradient(circle at 50% 0%,#6ee787,transparent 70%)"},
+ {name:"Tetris",app:"tetris",icon:"🧩",cat:"puzzle",desc:"Stack falling blocks and clear lines.",glow:"radial-gradient(circle at 50% 0%,#5fd0ff,transparent 70%)"},
+ {name:"2048",app:"2048",icon:"🔢",cat:"puzzle",desc:"Slide tiles and reach 2048.",glow:"radial-gradient(circle at 50% 0%,#f2b179,transparent 70%)"},
+ {name:"Pong",app:"pong",icon:"🏓",cat:"arcade",desc:"The original paddle duel versus the CPU.",glow:"radial-gradient(circle at 50% 0%,#9fe0ff,transparent 70%)"},
+ {name:"Breakout",app:"breakout",icon:"🧱",cat:"arcade",desc:"Smash every brick with the bouncing ball.",glow:"radial-gradient(circle at 50% 0%,#ff8a80,transparent 70%)"},
+ {name:"Sudoku",app:"sudoku",icon:"🔠",cat:"puzzle",desc:"Fill the grid — four difficulty levels.",glow:"radial-gradient(circle at 50% 0%,#8fc4ea,transparent 70%)"},
+ {name:"Tic-Tac-Toe",app:"tictactoe",icon:"⭕",cat:"board",desc:"Beat the computer at three-in-a-row.",glow:"radial-gradient(circle at 50% 0%,#ffd166,transparent 70%)"},
+ {name:"Memory Match",app:"memory",icon:"🃏",cat:"board",desc:"Flip cards and find every pair.",glow:"radial-gradient(circle at 50% 0%,#d9b8ff,transparent 70%)"},
+ {name:"Space Invaders",app:"space-invaders",icon:"👾",cat:"arcade",desc:"Defend Earth from descending alien waves.",glow:"radial-gradient(circle at 50% 0%,#6ee787,transparent 70%)"},
+ {name:"Connect Four",app:"connect4",icon:"🔴",cat:"board",desc:"Drop discs and line up four in a row.",glow:"radial-gradient(circle at 50% 0%,#ff8a65,transparent 70%)"}
+];
+const grid=document.getElementById('grid'),searchEl=document.getElementById('search');
+let cat='all';
+function render(){
+ const q=searchEl.value.trim().toLowerCase();
+ const list=GAMES.filter(g=>(cat==='all'||g.cat===cat)&&(!q||g.name.toLowerCase().includes(q)||g.desc.toLowerCase().includes(q)));
+ grid.innerHTML='';
+ if(!list.length){const d=document.createElement('div');d.className='empty';d.textContent='No games match that search.';grid.appendChild(d)}
+ list.forEach(g=>{
+  const card=document.createElement('div');card.className='card'+(g.big?' big':'');
+  card.style.setProperty('--glow',g.glow||'radial-gradient(circle at 50% 0%,#5ac8ff,transparent 70%)');
+  card.innerHTML=`<div class="emoji">${g.icon}</div><div><h3>${g.name}</h3><p>${g.desc}</p>${g.tag?`<span class="tag">${g.tag}</span>`:''}</div>`;
+  card.onclick=()=>launch(g.app);
+  grid.appendChild(card);
+ });
+ document.getElementById('count').textContent=list.length+' game'+(list.length===1?'':'s');
+}
+async function launch(slug){
+ const P=window.parent;
+ try{
+  if(P&&P.getFileByPath&&P.toTitleCase){
+   const f=await P.getFileByPath('Apps/'+P.toTitleCase(slug)+'.app');
+   if(f&&f.id){P.openfile(f.id);return}
+  }
+  if(P&&P.openapp){P.openapp(slug,1);return}
+  alert('Could not find "'+slug+'" in the app list.');
+ }catch(e){console.error(e);alert('Could not launch '+slug+': '+e.message)}
+}
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{cat=c.dataset.cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===c));render()});
+searchEl.oninput=render;
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="16/10">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0d2438'/><rect x='28' y='38' width='14' height='66' rx='7' fill='#9fe0ff'/><rect x='190' y='128' width='14' height='66' rx='7' fill='#ff8a80'/><circle cx='116' cy='116' r='13' fill='#fff'/><path d='M40 116h160' stroke='#5b90b8' stroke-width='3' stroke-dasharray='8 10'/><text x='116' y='205' text-anchor='middle' font-family='Segoe UI,Arial' font-size='26' font-weight='700' fill='#eaf7ff'>PONG</text></svg>">
+<title>Pong</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(900px 560px at 50% 0%,#0e3554,#061625 62%,#020a11);font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#eaf7ff;user-select:none;overflow:hidden}
+.hud{display:flex;gap:40px;font-size:30px;font-weight:700;letter-spacing:4px;margin-bottom:10px;color:#9fe0ff;text-shadow:0 0 16px rgba(90,190,255,.6)}
+canvas{border-radius:8px;border:1px solid rgba(150,210,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.65);background:#030d16;touch-action:none}
+.hint{font-size:11px;opacity:.55;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="hud"><span id="you">0</span><span style="opacity:.3">:</span><span id="cpu">0</span></div>
+<canvas id="c" width="700" height="440"></canvas>
+<div class="hint">Move the mouse (or ↑ ↓) to play • first to 7 wins</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=cv.width,H=cv.height,PH=78,PW=12;
+let you,cpu,ball,scoreY,scoreC,up,down,running;
+function resetBall(dir){ball={x:W/2,y:H/2,r:8,vx:5*dir,vy:(Math.random()*4-2)}}
+function reset(){you=H/2-PH/2;cpu=H/2-PH/2;scoreY=0;scoreC=0;up=down=false;running=true;resetBall(Math.random()<.5?-1:1);setScores()}
+function setScores(){document.getElementById('you').textContent=scoreY;document.getElementById('cpu').textContent=scoreC}
+function loop(){
+ if(running){
+  if(up)you-=8;if(down)you+=8;you=Math.max(0,Math.min(H-PH,you));
+  const target=ball.y-PH/2;const diff=target-cpu;cpu+=Math.max(-5.4,Math.min(5.4,diff));
+  cpu=Math.max(0,Math.min(H-PH,cpu));
+  ball.x+=ball.vx;ball.y+=ball.vy;
+  if(ball.y<ball.r||ball.y>H-ball.r){ball.vy*=-1;ball.y=Math.max(ball.r,Math.min(H-ball.r,ball.y))}
+  if(ball.x-ball.r<34&&ball.y>you&&ball.y<you+PH&&ball.vx<0){ball.vx=Math.abs(ball.vx)*1.045;ball.vy=((ball.y-(you+PH/2))/(PH/2))*6.4}
+  if(ball.x+ball.r>W-34&&ball.y>cpu&&ball.y<cpu+PH&&ball.vx>0){ball.vx=-Math.abs(ball.vx)*1.045;ball.vy=((ball.y-(cpu+PH/2))/(PH/2))*6.4}
+  if(ball.x<0){scoreC++;setScores();if(scoreC>=7){running=false}else resetBall(1)}
+  if(ball.x>W){scoreY++;setScores();if(scoreY>=7){running=false}else resetBall(-1)}
+  if(Math.abs(ball.vx)>16){ball.vx=16*Math.sign(ball.vx)}
+ }
+ ctx.fillStyle='#030d16';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(120,180,220,.28)';ctx.setLineDash([8,12]);ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
+ ctx.shadowColor='#5ac8ff';ctx.shadowBlur=18;
+ ctx.fillStyle='#9fe0ff';ctx.fillRect(22,you,PW,PH);
+ ctx.fillStyle='#ff8a80';ctx.fillRect(W-34,cpu,PW,PH);
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,7);ctx.fill();ctx.shadowBlur=0;
+ if(!running){ctx.fillStyle='rgba(2,10,18,.72)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#eaf7ff';ctx.textAlign='center';ctx.font='34px Segoe UI';ctx.fillText(scoreY>scoreC?'You win!':'CPU wins',W/2,H/2-10);ctx.font='14px Segoe UI';ctx.fillStyle='#9fe0ff';ctx.fillText('Click to play again',W/2,H/2+28)}
+ requestAnimationFrame(loop);
+}
+cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();you=(e.clientY-r.top)*(H/r.height)-PH/2;you=Math.max(0,Math.min(H-PH,you))});
+cv.addEventListener('click',()=>{if(!running)reset()});
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'){up=true;e.preventDefault()}if(e.key==='ArrowDown'){down=true;e.preventDefault()}});
+addEventListener('keyup',e=>{if(e.key==='ArrowUp')up=false;if(e.key==='ArrowDown')down=false});
+reset();loop();
+</script>
+</body>
+</html>

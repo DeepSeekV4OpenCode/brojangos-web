@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="16/10">
+<meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#7fd8ff'/><stop offset='1' stop-color='#2f6fb5'/></linearGradient></defs><rect width='232' height='232' rx='42' fill='#0d2438'/><path d='M66 82h100l-10 92a12 12 0 01-12 11H88a12 12 0 01-12-11z' fill='url(#g)'/><path d='M92 82a24 24 0 0148 0' fill='none' stroke='#9fe0ff' stroke-width='10' stroke-linecap='round'/><circle cx='100' cy='126' r='7' fill='#0b2135'/><circle cx='132' cy='126' r='7' fill='#0b2135'/><path d='M100 150q16 12 32 0' fill='none' stroke='#0b2135' stroke-width='7' stroke-linecap='round'/></svg>">
+<title>Brojang Store</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:radial-gradient(1100px 620px at 50% 0%,#12405f,#071a2b 60%,#030b13);font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#eaf7ff;overflow:hidden}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(180deg,rgba(210,240,255,.16),rgba(10,35,60,.1));border-bottom:1px solid rgba(150,205,245,.22);position:relative;z-index:4}
+.top img{width:38px;height:38px;border-radius:9px;filter:drop-shadow(0 4px 9px rgba(0,0,0,.5))}
+.top .brand{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.top .brand b{font-size:16px;font-weight:600;letter-spacing:.3px}
+.top .brand span{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;opacity:.55}
+.top .search{flex:1;display:flex;max-width:420px;margin-left:auto;position:relative}
+.top .search input{width:100%;border:1px solid rgba(180,225,255,.4);border-radius:5px;padding:8px 12px 8px 32px;background:rgba(2,14,26,.55);color:#fff;font-size:12.5px;box-shadow:inset 0 1px 4px rgba(0,0,0,.5)}
+.top .search input:focus{outline:none;border-color:#8fd4ff;box-shadow:inset 0 1px 4px rgba(0,0,0,.5),0 0 10px rgba(90,185,255,.5)}
+.top .search::before{content:"🔍";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.7;pointer-events:none}
+.btn{border:1px solid rgba(190,230,255,.5);border-radius:4px;padding:7px 13px;font:600 11.5px 'Segoe UI';cursor:pointer;color:#eaf7ff;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(10,30,50,.4));white-space:nowrap;transition:.12s}
+.btn:hover{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(70,140,200,.45))}
+.btn.primary{color:#0d2a44;background:linear-gradient(180deg,#fff,#cfeafd 48%,#9fcbe8);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,0,0,.3)}
+.btn.primary:hover{background:linear-gradient(180deg,#fff,#b8e6ff 48%,#7fc8f3)}
+.btn.good{color:#062318;background:linear-gradient(180deg,#fff,#c8f7d9 48%,#8fdcae)}
+.btn.danger{color:#fff;background:linear-gradient(180deg,#ff9c8f,#d8402d 55%,#a92416);border-color:#ffc9c2}
+.sources{display:flex;align-items:center;gap:4px;padding:7px 14px;border-bottom:1px solid rgba(150,205,245,.18);background:rgba(3,14,24,.28);overflow-x:auto}
+.src{display:flex;align-items:center;gap:6px;padding:6px 13px;border-radius:16px;font-size:11.5px;cursor:pointer;color:#b8d9ee;border:1px solid transparent;white-space:nowrap;transition:.12s}
+.src:hover{background:rgba(140,205,255,.14)}
+.src.active{background:linear-gradient(180deg,rgba(200,235,255,.9),rgba(120,190,240,.85));color:#0b2740;font-weight:600;border-color:#fff;box-shadow:0 0 12px rgba(120,205,255,.45)}
+.src .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+.src .sp{flex:1}
+.content{flex:1;overflow:auto;padding:0}
+.sourcepanel{padding:14px 18px 4px}
+.sourcepanel .card{padding:14px 16px;border-radius:9px;border:1px solid rgba(160,215,255,.24);background:linear-gradient(135deg,rgba(160,215,255,.12),rgba(8,28,46,.25));margin-bottom:12px}
+.sourcepanel h2{margin:0 0 4px;font-size:16px;font-weight:500}
+.sourcepanel p{margin:0;font-size:11.5px;line-height:1.55;opacity:.72}
+.form{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.form input,.form select{border:1px solid rgba(180,225,255,.4);border-radius:4px;padding:7px 10px;background:rgba(2,14,26,.55);color:#fff;font-size:12px;box-shadow:inset 0 1px 4px rgba(0,0,0,.4)}
+.form input:focus,.form select:focus{outline:none;border-color:#8fd4ff;box-shadow:inset 0 1px 4px rgba(0,0,0,.4),0 0 8px rgba(90,185,255,.45)}
+.form input.url{flex:1;min-width:220px}
+.form select option{background:#0b2238;color:#fff}
+.form small{font-size:10px;opacity:.5;width:100%}
+.status{margin-top:8px;font-size:11px;min-height:16px;color:#9fe0ff}
+.status.err{color:#ff8a80}
+.status.ok{color:#8fe0a0}
+.cats{display:flex;gap:6px;padding:10px 18px 4px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid rgba(180,225,255,.28);border-radius:14px;padding:4px 11px;font-size:10.5px;cursor:pointer;background:rgba(255,255,255,.04);color:#cfeaff;transition:.12s}
+.chip:hover{background:rgba(140,205,255,.16)}
+.chip.active{background:linear-gradient(180deg,#cdeeff,#7fc4ee);color:#0b2740;border-color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:11px;padding:12px 18px 26px;align-content:start}
+.app{position:relative;border:1px solid rgba(160,215,255,.22);border-radius:9px;padding:13px 12px 11px;background:linear-gradient(180deg,rgba(160,210,250,.10),rgba(8,28,46,.3));cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s;overflow:hidden;display:flex;flex-direction:column;min-height:150px}
+.app::before{content:"";position:absolute;inset:0;opacity:.14;background:radial-gradient(circle at 50% 0%,var(--th,#5ac8ff),transparent 72%);pointer-events:none;transition:opacity .15s}
+.app:hover{transform:translateY(-3px);border-color:rgba(200,235,255,.55);box-shadow:0 12px 28px rgba(0,0,0,.42),0 0 18px rgba(80,175,250,.22)}
+.app:hover::before{opacity:.28}
+.app .ico{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;font-size:25px;background:linear-gradient(135deg,var(--th,#4aa8ff),rgba(8,28,46,.7));box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.4);position:relative;margin-bottom:9px}
+.app h3{margin:0;font-size:12.5px;font-weight:600;line-height:1.25;position:relative;padding-right:4px}
+.app p{margin:4px 0 0;font-size:10.5px;opacity:.6;line-height:1.4;flex:1;position:relative;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.app .foot{display:flex;align-items:center;gap:6px;margin-top:9px;position:relative}
+.app .cat{font-size:9px;letter-spacing:.6px;text-transform:uppercase;opacity:.5}
+.app .state{margin-left:auto;font-size:9.5px;padding:2px 7px;border-radius:9px;border:1px solid rgba(160,225,180,.32);color:#9ff0c0;background:rgba(40,120,70,.18)}
+.app .state.not{border-color:rgba(180,225,255,.22);color:#b8d9ee;background:rgba(60,120,170,.12)}
+.banner{display:flex;align-items:center;gap:16px;margin:14px 18px 0;padding:16px 18px;border-radius:10px;border:1px solid rgba(170,220,255,.3);background:linear-gradient(120deg,rgba(170,220,255,.18),rgba(20,70,110,.16));position:relative;overflow:hidden}
+.banner::after{content:"";position:absolute;right:-60px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(120,205,255,.3),transparent 65%);pointer-events:none}
+.banner .big{font-size:46px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));position:relative}
+.banner h1{margin:0;font-size:22px;font-weight:300;letter-spacing:.4px}
+.banner h1 b{font-weight:700;color:#9fe0ff}
+.banner p{margin:4px 0 0;font-size:11.5px;opacity:.7;line-height:1.5}
+.empty{grid-column:1/-1;text-align:center;opacity:.55;padding:40px 10px;font-size:12.5px}
+.loading{grid-column:1/-1;text-align:center;padding:40px 10px;font-size:12px;opacity:.65}
+.spin{width:24px;height:24px;margin:0 auto 10px;border-radius:50%;border:3px solid rgba(150,205,245,.2);border-top-color:#8fd4ff;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.overlay{position:fixed;inset:0;background:rgba(2,10,18,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:30;padding:18px}
+.overlay.show{display:flex}
+.detail{width:min(460px,100%);border-radius:11px;border:1px solid rgba(180,225,255,.5);background:linear-gradient(180deg,rgba(28,70,105,.98),rgba(8,28,46,.99));box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.25);padding:18px;position:relative;animation:pop .16s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.detail .close{position:absolute;right:10px;top:9px;width:26px;height:26px;border-radius:4px;border:1px solid rgba(255,255,255,.5);background:linear-gradient(180deg,#ffb0a6,#d8402d);color:#fff;cursor:pointer;font-size:13px}
+.detail .head{display:flex;gap:13px;align-items:center;padding-right:28px}
+.app .ico.svg{padding:6px;overflow:hidden}
+.app .ico.svg svg{width:100%;height:100%;display:block}
+.detail .ico{width:58px;height:58px;border-radius:13px;display:grid;place-items:center;font-size:31px;background:linear-gradient(135deg,var(--th,#4aa8ff),rgba(8,28,46,.7));box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.4);flex:0 0 auto}
+.detail h2{margin:0;font-size:19px;font-weight:500}
+.detail .sub{font-size:10.5px;opacity:.55;margin-top:2px}
+.detail .desc{font-size:12px;line-height:1.65;opacity:.8;margin:13px 0 4px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.tag{font-size:9.5px;padding:2px 8px;border-radius:9px;background:rgba(145,205,255,.12);border:1px solid rgba(150,205,245,.22);color:#cfeaff}
+.detail .actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.detail .actions .btn{flex:1;min-width:110px}
+.meta{display:flex;justify-content:space-between;font-size:10px;opacity:.5;margin-top:12px;border-top:1px solid rgba(140,200,240,.14);padding-top:8px;gap:10px;flex-wrap:wrap}
+@media(max-width:560px){.top .search{max-width:none}.top .brand span{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:8px;padding:10px}}
+</style>
+</head>
+<body>
+<div class="top">
+ <img id="logo" alt="">
+ <div class="brand"><b>Brojang Store</b><span id="sourceLabel">brojangOS app store</span></div>
+ <div class="search"><input id="q" placeholder="Search apps and games…" autocomplete="off"></div>
+ <button class="btn" onclick="showInstalled()">My Apps</button>
+</div>
+<div class="sources" id="sources">
+ <div class="src active" data-src="brojang"><span class="dot"></span>Brojang Store</div>
+ <div class="src" data-src="nova"><span class="dot"></span>Nova Store</div>
+ <div class="src" data-src="itch"><span class="dot"></span>itch.io</div>
+ <div class="src" data-src="github"><span class="dot"></span>GitHub / jsDelivr</div>
+ <div class="src" data-src="custom"><span class="dot"></span>Custom source</div>
+</div>
+<div class="content" id="content">
+ <div class="banner" id="banner"><div class="big">🛍️</div><div><h1>Welcome to <b>Brojang Store</b></h1><p>Bundled apps, Eaglercraft builds, the Nova Store, itch.io web games and any custom manifest you add — all in one place.</p></div></div>
+ <div class="cats" id="cats"></div>
+ <div class="grid" id="grid"><div class="loading"><div class="spin"></div>Loading the catalog…</div></div>
+</div>
+<div class="overlay" id="overlay"><div class="detail" id="detail"></div></div>
+<script>
+const P=window.parent||{};
+const BASE=(window.__NOVA_BASE__||'').replace(/\/?$/,'/');
+const NOVA_ORIGIN='https://adthoughtsglobal.github.io';
+const NOVA_DB=NOVA_ORIGIN+'/Nova-Store/db/v2.json';
+const CAT_ICON={games:'🎮',game:'🎮',fun:'🎮',minecraft:'⛏️',programs:'🧰',productivity:'📝',system:'⚙️',internet:'🌐',web:'🕹️',tools:'🧰',media:'🎬',other:'🧩'};
+const state={source:'brojang',apps:[],cats:[],cat:'All',query:'',loading:false,customManifests:[]};
+const el={grid:document.getElementById('grid'),cats:document.getElementById('cats'),sourceLabel:document.getElementById('sourceLabel'),content:document.getElementById('content')};
+document.getElementById('logo').src=BASE+'assets/logo.svg';
+
+function toast(msg,type){const s=document.getElementById('storestatus');if(s){s.className='status '+(type||'');s.textContent=msg;return}if(P.toast)P.toast(msg)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function iconFor(a){
+ if(a.icon)return a.icon;
+ const c=(a.category||a.cat||'').toLowerCase();
+ for(const k in CAT_ICON)if(c.includes(k))return CAT_ICON[k];
+ return '🧩';
+}
+function sanitizeKey(s){return String(s||'App').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'App'}
+function appNameFor(key){return (P.toTitleCase?P.toTitleCase(key):key)}
+function appPathFor(key){return 'Apps/'+appNameFor(key)+'.app'}
+async function isInstalled(key){
+ try{const f=await P.getFileByPath(appPathFor(key));return !!(f&&f.id)}catch(e){return false}
+}
+function catEmoji(cat){return CAT_ICON[String(cat||'').toLowerCase()]||'🧩'}
+
+/* ---------------- source loading ---------------- */
+async function loadSource(src){
+ state.source=src;
+ const banner=document.getElementById('banner');
+ if(banner)banner.style.display=src==='brojang'?'':'none';
+ document.querySelectorAll('.src').forEach(x=>x.classList.toggle('active',x.dataset.src===src));
+ state.cat='All';state.query='';document.getElementById('q').value='';
+ el.grid.innerHTML='<div class="loading"><div class="spin"></div>Loading…</div>';
+ if(src==='brojang')return loadBundled();
+ if(src==='nova')return loadNova();
+ if(src==='itch')return loadItch();
+ if(src==='github')return loadGithub();
+ if(src==='custom')return loadCustom();
+}
+async function loadBundled(){
+ el.sourceLabel.textContent='Brojang Store • bundled';
+ try{
+  const r=await fetch(BASE+'appdata/brojang-store.json',{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const data=await r.json();
+  state.apps=data.apps.map(a=>({...a,type:a.type||'local',sourceBase:BASE+'appdata/',source:'Brojang Store'}));
+ }catch(e){
+  state.apps=[];
+  el.grid.innerHTML='<div class="empty">Could not load the bundled catalog: '+esc(e.message)+'<br>Make sure you opened brojangOS over http:// (not file://).</div>';
+  return;
+ }
+ renderPanel('');renderCats();renderGrid();
+}
+function normalizeList(data,base,sourceName){
+ let list=[];
+ if(Array.isArray(data))list=data;
+ else if(Array.isArray(data.apps))list=data.apps;
+ else if(data.apps&&typeof data.apps==='object')list=Object.values(data.apps);
+ return list.map(a=>{
+  const name=a.name||a.key||a.title||'Unnamed app';
+  const key=a.key||a.slug||name;
+  const type=a.type||(/^https?:/i.test(a.src||a.url||'')?(a.fetch===false?'web':'url'):'local');
+  return {...a,key:sanitizeKey(key),name,desc:a.desc||a.ldesc||a.description||'',icon:a.icon,th:a.th||'#4aa8ff',category:a.category||a.cat||'Apps',type,src:a.src||a.url||'',sourceBase:base,source:sourceName,tags:a.tags||[]};
+ });
+}
+async function loadNova(){
+ el.sourceLabel.textContent='Nova Store • online';
+ try{
+  const r=await fetch(NOVA_DB,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+  const data=await r.json();
+  state.apps=normalizeList(data,NOVA_ORIGIN,'Nova Store').map(a=>({...a,icon:a.icon||catEmoji(a.cat),src:a.src.startsWith('http')?a.src:NOVA_ORIGIN+a.src}));
+  if(!state.apps.length)throw new Error('Catalog is empty');
+  renderPanel('');renderCats();renderGrid();
+ }catch(e){
+  state.apps=[];el.grid.innerHTML='<div class="empty">The Nova Store catalog is unavailable (offline or blocked).<br><span style="opacity:.7">'+esc(e.message)+'</span></div>';
+ }
+}
+function loadItch(){
+ el.sourceLabel.textContent='itch.io • web games';
+ state.apps=[
+  {key:'itch-html5',name:'itch.io HTML5 Games',icon:'🕹️',category:'Web',type:'web',src:'https://itch.io/games/html5',th:'#fa5c5c',desc:'Browse thousands of free browser games on itch.io.',tags:['Web'],source:'itch.io'},
+  {key:'itch-top',name:'itch.io Top Rated',icon:'🏆',category:'Web',type:'web',src:'https://itch.io/games/top-rated',th:'#e6a23c',desc:'The highest-rated games on itch.io right now.',tags:['Web'],source:'itch.io'},
+  {key:'itch-gamejam',name:'itch.io Game Jams',icon:'⏱️',category:'Web',type:'web',src:'https://itch.io/jams',th:'#7f5fbf',desc:'Game jam entries — small, weird and experimental.',tags:['Web'],source:'itch.io'}
+ ];
+ renderPanel(itchPanel());renderCats();renderGrid();
+}
+function loadGithub(){
+ el.sourceLabel.textContent='GitHub / jsDelivr • open source';
+ state.apps=[
+  {key:'hextris',name:'Hextris',icon:'🔷',category:'Web',type:'web',src:'https://hextris.io/',th:'#2f8fbf',desc:'A fast-paced hexagonal puzzle — open-source classic.',tags:['Web','Open source'],source:'GitHub'},
+  {key:'play2048',name:'2048 (web)',icon:'🔢',category:'Web',type:'web',src:'https://play2048.co/',th:'#b8792f',desc:'The original 2048 by Gabriele Cirulli.',tags:['Web','Open source'],source:'GitHub'},
+  {key:'pacman',name:'Pac-Man (web)',icon:'🟡',category:'Web',type:'web',src:'https://pacman.platzh1rsch.ch/',th:'#c9a227',desc:'A faithful browser Pac-Man clone.',tags:['Web','Open source'],source:'GitHub'},
+  {key:'js13k',name:'JS13kGames entries',icon:'🏆',category:'Web',type:'web',src:'https://js13kgames.com/entries',th:'#c9a227',desc:'Hundreds of 13 KB JavaScript games from the annual jam.',tags:['Web'],source:'GitHub'}
+ ];
+ renderPanel(githubPanel());renderCats();renderGrid();
+}
+async function loadCustom(){
+ el.sourceLabel.textContent='Custom source';
+ let manifests=[];
+ try{manifests=JSON.parse(localStorage.getItem('brojang_custom_sources')||'[]')}catch(e){}
+ if(!Array.isArray(manifests))manifests=[];
+ state.apps=[];state.customManifests=manifests;
+ if(manifests.length){
+  for(const m of manifests){
+   try{
+    const r=await fetch(m,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    const base=new URL('.',m).href;
+    state.apps.push(...normalizeList(data,base,'Custom'));
+   }catch(e){console.warn('Manifest failed',m,e)}
+  }
+ }
+ renderPanel(customPanel(manifests));renderCats();renderGrid();
+}
+
+/* ---------------- panels ---------------- */
+function renderPanel(html){
+ const old=document.getElementById('sourcepanel');if(old)old.remove();
+ if(!html)return;
+ const d=document.createElement('div');d.id='sourcepanel';d.className='sourcepanel';d.innerHTML=html;
+ el.content.insertBefore(d,document.getElementById('cats'));
+}
+function itchPanel(){
+ return `<div class="card"><h2>🕹️ Install games from itch.io</h2>
+ <p>itch.io hosts thousands of HTML5 games. Paste a game page or direct HTML URL below and Brojang Store will create a web-app shortcut. If the creator allows embedding, it plays inside the window — otherwise use <b>Open in new tab</b> in the app's toolbar.</p>
+ <div class="form">
+  <input class="url" id="itchUrl" placeholder="https://itch.io/games/html5  or  https://username.itch.io/game">
+  <input id="itchName" placeholder="App name (optional)">
+  <select id="itchMode"><option value="auto">Auto detect</option><option value="iframe">Always embed</option><option value="download">Download HTML</option></select>
+  <button class="btn primary" onclick="installFromForm('itch')">Install</button>
+  <button class="btn" onclick="window.open('https://itch.io/games/html5','_blank','noopener')">Browse itch.io ↗</button>
+ </div>
+ <div class="status" id="storestatus">Tip: direct game URLs look like https://user.itch.io/game — not the /games/html5 browse page.</div></div>`;
+}
+function githubPanel(){
+ return `<div class="card"><h2>🐙 Install HTML games from GitHub / jsDelivr</h2>
+ <p>Paste a raw HTML file or a jsDelivr / raw.githack page URL. “Download HTML” saves self-contained single-file games locally; “Always embed” wraps the live page as a web app. Multi-file games should use the embed mode so their scripts and assets load correctly.</p>
+ <div class="form">
+  <input class="url" id="githubUrl" placeholder="https://cdn.jsdelivr.net/gh/user/repo@version/game/index.html">
+  <input id="githubName" placeholder="App name (optional)">
+  <select id="githubMode"><option value="auto">Auto detect</option><option value="iframe">Always embed</option><option value="download">Download HTML</option></select>
+  <button class="btn primary" onclick="installFromForm('github')">Install</button>
+  <button class="btn" onclick="window.open('https://www.jsdelivr.com/','_blank','noopener')">jsDelivr ↗</button>
+ </div>
+ <div class="status" id="storestatus">Single-file games (one .html) can be downloaded. Anything with folders should be embedded.</div></div>`;
+}
+function customPanel(manifests){
+ return `<div class="card"><h2>🔗 Custom app sources</h2>
+ <p>Add any JSON manifest that follows the Brojang Store format: <code>{"apps":[{"name","desc","icon","category","type","src"}]}</code>. Local apps use a relative <code>src</code>; web apps use <code>"type":"web"</code> with an absolute URL.</p>
+ <div class="form">
+  <input class="url" id="manifestUrl" placeholder="https://example.com/store.json">
+  <button class="btn primary" onclick="addManifest()">Add source</button>
+  <button class="btn" onclick="installCustomSingle()">Install a single URL</button>
+ </div>
+ ${manifests.length?`<div class="tags" style="margin-top:9px">${manifests.map(m=>`<span class="tag" title="${esc(m)}">${esc(m.replace(/^https?:\/\//,'').slice(0,48))} <b style="cursor:pointer;color:#ff8a80" onclick="removeManifest('${esc(m)}')">✕</b></span>`).join('')}</div>`:'<div class="status">No custom sources added yet.</div>'}
+ <div class="status" id="storestatus"></div></div>`;
+}
+function installCustomSingle(){
+ const url=prompt('Game or app URL to install:');if(!url)return;
+ const name=prompt('App name:',guessName(url))||guessName(url);
+ installWebOrUrl(url,name,'auto');
+}
+
+/* ---------------- catalog rendering ---------------- */
+function renderCats(){
+ const cats=['All',...Array.from(new Set(state.apps.map(a=>a.category||'Apps')))];
+ el.cats.innerHTML=cats.map(c=>`<span class="chip ${state.cat===c?'active':''}" onclick="setCat('${esc(c).replace(/'/g,"\\'")}')">${esc(c)}</span>`).join('');
+}
+function setCat(c){state.cat=c;renderCats();renderGrid()}
+async function renderGrid(){
+ el.grid.innerHTML='<div class="loading"><div class="spin"></div>Checking installed apps…</div>';
+ const q=state.query.toLowerCase();
+ let list=state.apps.filter(a=>{
+  const inCat=state.cat==='All'||a.category===state.cat;
+  const text=(a.name+' '+(a.desc||'')+' '+(a.tags||[]).join(' ')).toLowerCase();
+  return inCat&&(!q||text.includes(q));
+ });
+ if(!list.length){
+  el.grid.innerHTML='<div class="empty">No apps match this view.'+(state.source==='brojang'?'<br>Try the Nova Store or itch.io tabs.':'')+'</div>';
+  return;
+ }
+ const cards=await Promise.all(list.map(async a=>{
+  const installed=await isInstalled(a.key);
+  return `<div class="app" style="--th:${esc(a.th||'#4aa8ff')}" data-key="${esc(a.key)}" onclick="openDetail(this.dataset.key)">
+   <div class="ico">${iconFor(a)}</div>
+   <h3>${esc(a.name)}</h3>
+   <p>${esc(a.desc||'No description.')}</p>
+   <div class="foot"><span class="cat">${esc(a.category||'Apps')}</span><span class="state ${installed?'':'not'}">${installed?'Installed':'Get'}</span></div>
+  </div>`;
+ }));
+ el.grid.innerHTML=cards.join('');
+}
+
+/* Give downloaded apps a real icon when the HTML has none. */
+function emojiIcon(emoji){
+ const e=String(emoji||'\u{1F9E9}').replace(/[<>&"]/g,'');
+ return `<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='44' fill='#0d2438'/><text x='116' y='152' font-size='116' text-anchor='middle' font-family='Segoe UI Emoji,Apple Color Emoji,sans-serif'>${e}</text></svg>`;
+}
+function withIcon(html,emoji){
+ if(!html||/name=["']nova-icon["']/i.test(html))return html;
+ const meta=`<meta name="nova-icon" content="${emojiIcon(emoji)}">`;
+ return /<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+meta):meta+html;
+}
+
+/* ---------------- details & install ---------------- */
+let activeApp=null;
+function openDetail(key){
+ const app=state.apps.find(x=>x.key===key);if(!app){toast('App not found in this view.','err');return}
+ activeApp=app;
+ const installed=app._installed;
+ const d=document.getElementById('detail');
+ d.innerHTML=`<button class="close" onclick="closeDetail()">✕</button>
+ <div class="head"><div class="ico" style="--th:${esc(app.th||'#4aa8ff')}">${iconFor(app)}</div><div><h2>${esc(app.name)}</h2><div class="sub">${esc(app.category||'Apps')} • ${esc(app.source||'Store')}</div></div></div>
+ <div class="desc">${esc(app.desc||'No description available.')}</div>
+ <div class="tags">${(app.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')||'<span class="tag">'+esc(app.category||'App')+'</span>'}</div>
+ <div class="actions" id="detailActions"></div>
+ <div class="meta"><span>${esc(app.type==='local'?'Bundled app':'Web app')}</span><span>${esc(app.source||'')}</span></div>`;
+ document.getElementById('overlay').classList.add('show');
+ isInstalled(app.key).then(inst=>{
+  const acts=document.getElementById('detailActions');
+  if(inst){
+   acts.innerHTML=`<button class="btn primary" onclick="openInstalled('${esc(app.key).replace(/'/g,"\\'")}')">Open</button><button class="btn danger" onclick="uninstall('${esc(app.key).replace(/'/g,"\\'")}')">Uninstall</button>`;
+  }else{
+   acts.innerHTML=`<button class="btn primary" onclick="installApp(state.apps.find(x=>x.key==='${esc(app.key).replace(/'/g,"\\'")}'),this)">Install</button>`;
+  }
+ });
+}
+function closeDetail(){document.getElementById('overlay').classList.remove('show');activeApp=null}
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeDetail()});
+function openInstalled(key){
+ try{P.getFileByPath(appPathFor(key)).then(f=>{if(f&&f.id)P.openfile(f.id);else alert('The app file could not be found. Reinstall it from the store.')})}catch(e){alert('Could not open app: '+e.message)}
+}
+async function uninstall(key){
+ const f=await P.getFileByPath(appPathFor(key));
+ if(!f||!f.id){toast('App is not installed.');return}
+ if(!confirm('Uninstall "'+appNameFor(key)+'"? This removes the app from brojangOS.'))return;
+ try{await P.remfile(f.id);P.toast?.('Uninstalled '+appNameFor(key));closeDetail();renderGrid()}catch(e){alert('Uninstall failed: '+e.message)}
+}
+async function installApp(app,btn){
+ if(btn){btn.disabled=true;btn.textContent='Installing…';}
+ try{
+  const key=app.key||sanitizeKey(app.name);
+  if(await isInstalled(key)){toast(app.name+' is already installed','ok');openInstalled(key);return}
+  if(app.type==='local'||app.type==='url'){
+   const url=new URL(app.src,app.sourceBase||BASE+'appdata/').href;
+   let html=null;
+   try{
+    const r=await fetch(url,{cache:'no-store',mode:'cors'});
+    if(r.ok)html=await r.text();
+   }catch(e){/* cross-origin or offline */}
+   if(html&&/<html[\s>]/i.test(html)&&/<\/html>/i.test(html)){
+    await P.createFile('Apps/',appNameFor(key),'app',withIcon(html,app.icon));
+    toast('Installed '+app.name,'ok');
+   }else{
+    // Download blocked or not a single-file app — wrap it as a web app.
+    await installWebApp(app,url);
+    toast('Installed '+app.name+' as a web app','ok');
+   }
+  }else if(app.type==='web'||app.type==='iframe'){
+   await installWebApp(app,app.src);
+  }else{
+   await installWebOrUrl(app.src,app.name,app.type==='download'?'download':'auto',app.key);
+  }
+  P.toast?.('Installed '+app.name);
+  if(P.genTaskBar)try{P.genTaskBar()}catch(e){}
+  if(btn){btn.textContent='Installed';btn.className='btn good';}
+  setTimeout(()=>{closeDetail();renderGrid()},450);
+ }catch(e){
+  console.error(e);if(btn){btn.disabled=false;btn.textContent='Retry install';}toast('Install failed: '+e.message,'err');
+  alert('Could not install '+app.name+'.\n\n'+e.message+'\n\nIf this is a cross-origin site, use the “Always embed” option or install it as a web app.');
+ }
+}
+function guessName(url){try{const u=new URL(url);const seg=u.pathname.split('/').filter(Boolean).pop()||u.hostname;return seg.replace(/\.html?$/,'').replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).slice(0,40)||u.hostname}catch(e){return 'Web App'}}
+async function installFromForm(which){
+ const urlEl=document.getElementById(which+'Url'),nameEl=document.getElementById(which+'Name'),modeEl=document.getElementById(which+'Mode');
+ const url=(urlEl&&urlEl.value||'').trim();
+ if(!url){toast('Paste a URL first.','err');return}
+ if(!/^https?:\/\//i.test(url)){toast('URL must start with http:// or https://','err');return}
+ const name=(nameEl&&nameEl.value.trim())||guessName(url);
+ const mode=modeEl?modeEl.value:'auto';
+ await installWebOrUrl(url,name,mode);
+}
+async function installWebOrUrl(url,name,mode,keyHint){
+ const status=(m,c)=>{const s=document.getElementById('storestatus');if(s){s.className='status '+(c||'');s.textContent=m}};
+ status('Installing '+name+'…');
+ const key=sanitizeKey(keyHint||name);
+ if(await isInstalled(key)){status(name+' is already installed.','ok');openInstalled(key);return}
+ let downloaded=false;
+ if(mode==='download'||mode==='auto'){
+  try{
+   const r=await fetch(url,{cache:'no-store',mode:'cors'});
+   if(r.ok){
+    const ct=(r.headers.get('content-type')||'').toLowerCase();
+    const text=await r.text();
+    if((ct.includes('text/html')||/<html[\s>]/i.test(text))&&/<\/html>/i.test(text)){
+     await P.createFile('Apps/',appNameFor(key),'app',withIcon(text,'🌐'));
+     downloaded=true;
+     status('Installed '+name+' as a local app.','ok');
+     P.toast?.('Installed '+name);
+     renderGrid();
+     return;
+    }
+   }
+  }catch(e){/* CORS or network — fall through to iframe wrapper */}
+ }
+ if(mode==='download'&&!downloaded){
+  status('Direct download was blocked (CORS). Creating an embedded web app instead…','');
+ }
+ await installWebApp({key,name,th:'#4aa8ff',desc:url},url);
+ status('Installed '+name+' as a web app. If the page is blank, use “Open in new tab”.','ok');
+ P.toast?.('Installed '+name);
+ renderGrid();
+}
+async function installWebApp(app,url){
+ let host='';try{host=new URL(url).hostname.replace(/^www\./,'')}catch(e){}
+ const key=sanitizeKey(app.key||app.name);
+ const safeUrl=String(url).replace(/"/g,'&quot;');
+ const html=`<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aspect-ratio" content="16/9"><meta name="nova-include" content="nova.css"><meta name="permissions" content="unsandboxed">
+<meta name="nova-icon" content="<svg width='232' height='232' viewBox='0 0 232 232' xmlns='http://www.w3.org/2000/svg'><rect width='232' height='232' rx='42' fill='#0d2438'/><circle cx='116' cy='116' r='72' fill='none' stroke='#9fe0ff' stroke-width='8'/><path d='M44 116h144M116 44c34 26 34 118 0 144M116 44c-34 26-34 118 0 144' fill='none' stroke='#9fe0ff' stroke-width='8'/></svg>">
+<title>${esc(app.name||'Web App')}</title>
+<style>*{box-sizing:border-box}html,body{height:100%;margin:0;background:#04101a;font-family:'Segoe UI',Tahoma,sans-serif;color:#eaf7ff;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(180deg,rgba(210,240,255,.16),rgba(10,35,55,.4));border-bottom:1px solid rgba(150,205,245,.3);font-size:11.5px}
+.bar b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .sp{flex:1}
+.bar button{border:1px solid rgba(190,230,255,.45);border-radius:4px;padding:4px 10px;font:600 10.5px 'Segoe UI';cursor:pointer;color:#eaf7ff;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(10,30,50,.4));white-space:nowrap}
+.bar button:hover{background:rgba(140,205,255,.3)}
+.wrap{height:calc(100% - 34px);position:relative}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.note{position:absolute;left:10px;bottom:10px;right:10px;display:none;padding:9px 12px;border-radius:5px;background:rgba(10,30,50,.92);border:1px solid rgba(190,230,255,.4);font-size:11px;line-height:1.5;z-index:2}
+.note button{margin-left:8px}
+</style></head>
+<body>
+<div class="bar"><b>${esc(app.name||'Web App')}</b><span style="opacity:.55">${esc(host)}</span><span class="sp"></span><button onclick="document.getElementById('f').src=document.getElementById('f').src">Reload</button><button onclick="window.open('${safeUrl}','_blank','noopener')">Open in new tab ↗</button></div>
+<div class="wrap"><iframe id="f" src="${safeUrl}" allowfullscreen allow="fullscreen; pointer-lock; gamepad; autoplay; clipboard-write"></iframe>
+<div class="note" id="note">If this page is blank, <b>${esc(host)}</b> blocks embedding. <button onclick="window.open('${safeUrl}','_blank','noopener')">Open in a new tab</button></div></div>
+<script>setTimeout(()=>{try{const n=document.getElementById('note');n.style.display='block';setTimeout(()=>n.style.display='none',9000)}catch(e){}},3500);<\/script>
+</body></html>`;
+ await P.createFile('Apps/',appNameFor(key),'app',html);
+}
+function addManifest(){
+ const inp=document.getElementById('manifestUrl');const url=(inp&&inp.value||'').trim();
+ if(!/^https?:\/\//i.test(url)){toast('Enter a valid manifest URL.','err');return}
+ let list=[];try{list=JSON.parse(localStorage.getItem('brojang_custom_sources')||'[]')}catch(e){}
+ if(!Array.isArray(list))list=[];
+ if(!list.includes(url))list.push(url);
+ localStorage.setItem('brojang_custom_sources',JSON.stringify(list));
+ document.getElementById('manifestUrl').value='';
+ loadCustom();
+}
+function removeManifest(url){
+ let list=[];try{list=JSON.parse(localStorage.getItem('brojang_custom_sources')||'[]')}catch(e){}
+ list=list.filter(x=>x!==url);localStorage.setItem('brojang_custom_sources',JSON.stringify(list));loadCustom();
+}
+
+/* ---------------- my apps ---------------- */
+function prettyName(n){
+ return String(n||'').replace(/\.app$/i,'').replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim()
+  .replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bWasm\b/g,'WASM');
+}
+async function showInstalled(){
+ closeDetail();
+ state.cat='All';state.query='';
+ const apps=await P.getFileNamesByFolder('Apps')||[];
+ const installedApps=apps.filter(x=>x.name.endsWith('.app'));
+ el.cats.innerHTML='';
+ renderPanel('');
+ el.grid.innerHTML='';
+ const banner=document.getElementById('banner');if(banner)banner.style.display='none';
+ if(!installedApps.length){el.grid.innerHTML='<div class="empty">No apps installed yet. Install something from the tabs above.</div>';return}
+ const cards=await Promise.all(installedApps.map(async f=>{
+  const id=f.id;const name=prettyName(f.name);
+  let icon='';
+  try{
+   const file=await P.getFileById(id);
+   let html=file&&file.content?String(file.content):'';
+   try{ if(P.decodeBase64Content)html=P.decodeBase64Content(html); }catch(e){}
+   const m=/name=["']nova-icon["']\s+content="([\s\S]*?)"/i.exec(html);
+   if(m)icon=m[1];
+  }catch(e){}
+  const ico=icon?`<div class="ico svg">${icon.replace(/width='\d+' height='\d+'/,"width='100%' height='100%'")}</div>`:'<div class="ico">📦</div>';
+  return `<div class="app" style="--th:#4aa8ff">
+   ${ico}<h3>${esc(name)}</h3><p>Installed application</p>
+   <div class="foot"><span class="cat">Apps</span><button class="btn primary" style="margin-left:auto;padding:4px 9px;font-size:10.5px" onclick="event.stopPropagation();P.openfile('${esc(id)}')">Open</button></div>
+  </div>`;
+ }));
+ el.grid.innerHTML=cards.join('');
+ el.sourceLabel.textContent='My Apps • '+installedApps.length+' installed';
+}
+
+/* ---------------- events ---------------- */
+document.querySelectorAll('.src').forEach(s=>s.onclick=()=>loadSource(s.dataset.src));
+document.getElementById('q').addEventListener('input',e=>{state.query=e.target.value.trim();renderGrid()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+loadSource('brojang');
+</script>
+</body>
+</html>
