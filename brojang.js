@@ -6,7 +6,7 @@
 	"use strict";
 
 	const MOD_TAG = "brojangOS";
-	const PACK_VERSION = "7.1.4";
+	const PACK_VERSION = "7.1.5";
 
 	/* Files in appdata/ that make up the brojangOS preinstall pack. */
 	const MOD_APPS = (window.brojangAppsList || [
