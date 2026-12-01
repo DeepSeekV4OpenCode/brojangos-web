@@ -1,6 +1,6 @@
 # brojangos-web
 
-GitHub Pages mirror of [**brojangOS 7 “Aero”**](https://github.com/DeepSeekV4OpenCode/brojangOS),
+GitHub Pages mirror of [**brojangOS 7 “Aero”**](https://github.com/brojang-studios/brojangOS),
 a **fork of [NovaOS](https://github.com/runnova/NovaOS)** — the original browser desktop
 created by [**adthoughtsglobal**](https://github.com/adthoughtsglobal).
 
@@ -25,11 +25,11 @@ pushing it here.
 
 ## Live site
 
-**https://deepseekv4opencode.github.io/brojangos-web/**
+**https://brojang-studios.github.io/brojangos-web/**
 
 ## Source & licence
 
-- Source (fork): <https://github.com/DeepSeekV4OpenCode/brojangOS>
+- Source (fork): <https://github.com/brojang-studios/brojangOS>
 - Upstream: <https://github.com/runnova/NovaOS> — original author:
   [adthoughtsglobal](https://github.com/adthoughtsglobal)
 - Based on NovaOS (GPLv3); this fork keeps the same licence.
